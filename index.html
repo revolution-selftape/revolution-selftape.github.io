@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#101320">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Revolution</title>
+<style>
+:root{--bg:#101320;--card:#1a1f33;--line:#2b3352;--fg:#eef0f7;--dim:#9aa3c0;--me:#ffd36b;--acc:#6be0b0;--bad:#ff7a7a;--rec:#ff4d5e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 90px max(16px,env(safe-area-inset-left))}
+h1{font-size:26px;margin:4px 0}h2{font-size:15px;margin:22px 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+p{margin:6px 0}.dim{color:var(--dim)}.small{font-size:13px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 15px;cursor:pointer}
+button.primary{background:var(--acc);color:#0b1a14;border:0;font-weight:700}
+button.ghost{background:transparent}
+a.btn{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:11px 15px;color:inherit;text-decoration:none}
+button.go{display:block;width:100%;margin-top:16px;padding:20px;font-size:24px;font-weight:900;letter-spacing:.04em;background:var(--me);color:#1b1500;border:0;border-radius:16px}
+button:disabled{opacity:.45}
+input,select,textarea{width:100%;background:#0c0f1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+select{-webkit-appearance:none;appearance:none;line-height:1.3;min-height:46px;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239aa3c0' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+textarea{min-height:120px;resize:vertical}
+label.f{display:block;margin:12px 0 4px;color:var(--dim);font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1 1 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.card h3{margin:0 0 4px;font-size:18px}
+.next{border-color:var(--me);padding:18px}
+.next .kicker{color:var(--me);font-weight:800;font-size:13px;letter-spacing:.08em}
+.next h3{font-size:22px;margin:4px 0 10px}
+.req{display:grid;grid-template-columns:28px 1fr;gap:4px 8px;margin:8px 0;align-items:start}
+.req .ic{font-size:20px;line-height:1.3}
+.req b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.req.first{background:#2a2410;border:1px solid #5a4a1a;border-radius:12px;padding:10px}
+.req.first b{color:var(--me)}
+.req.first span.v{font-size:18px;font-weight:700}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--dim);margin:0 6px 4px 0}
+.pill.due{border-color:var(--me);color:var(--me)}.pill.late{border-color:var(--bad);color:var(--bad)}.pill.ok{border-color:var(--acc);color:var(--acc)}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.seg2 button[aria-pressed=true]{background:var(--acc);color:#0b1a14;border-color:var(--acc);font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip[aria-pressed=true]{background:var(--me);color:#1b1500;border-color:var(--me);font-weight:700}
+.msg{background:#3a1d24;border:1px solid #6b2d39;padding:10px 12px;border-radius:10px}
+.ok-msg{background:#173328;border:1px solid #2c6b52;padding:10px 12px;border-radius:10px}
+.big-done{text-align:center;font-size:24px;font-weight:800;padding:40px 10px;line-height:1.3}
+.dots{display:inline-flex;gap:6px;vertical-align:middle}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--me);display:inline-block}
+.dots i.sq{border-radius:3px}
+.dots i.on{background:var(--me)}
+.bar{height:8px;background:#0c0f1a;border-radius:9px;overflow:hidden;margin:10px 0}.bar>i{display:block;height:100%;width:0;background:var(--acc)}
+.seg{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.seg input{width:auto}
+#menu{position:fixed;inset:0;background:#000a;z-index:20;display:flex;justify-content:flex-end}
+#menu .panel{background:var(--card);width:min(320px,90vw);height:100%;padding:max(20px,env(safe-area-inset-top)) 16px 20px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+[hidden]{display:none!important}
+/* ---- taping ---- */
+#tape{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;background:#000;overflow:hidden}
+#cam{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000}
+#camBox{position:absolute;pointer-events:none;outline:2px solid #ffffff55;outline-offset:0;display:none}
+#cam.mirror{transform:scaleX(-1)}
+#prompter{position:absolute;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top)) max(70px,env(safe-area-inset-right)) 18px max(18px,env(safe-area-inset-left));background:linear-gradient(#000e,#000a 70%,#0000)}
+#pWho{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+#pWho.me{color:var(--me)}
+#pText{font-size:var(--pfs,30px);line-height:1.25;font-weight:650;max-height:48vh;overflow:auto}
+#pText.me{color:var(--me)}
+#pNext{font-size:15px;color:var(--dim);margin-top:8px;max-height:12vh;overflow:hidden}
+#tally{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;gap:6px;z-index:3}
+#tally i{width:16px;height:16px;border-radius:50%;border:2px solid #fffa;display:block}
+#tally i.sq{border-radius:3px}
+#tally i.on{background:var(--me);border-color:var(--me)}
+#recDot{position:absolute;right:max(12px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 26px);font-weight:700;color:var(--rec);font-size:13px}
+#tapeMsg{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);font-size:72px;font-weight:800;color:#fff;text-shadow:0 2px 12px #000;text-align:center;pointer-events:none}
+#tapeHint{position:absolute;left:0;right:0;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px);text-align:center;color:#fffc;font-size:15px;text-shadow:0 1px 4px #000;padding:0 20px}
+#tapeBar{position:absolute;left:0;right:0;bottom:0;padding:10px 14px max(12px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;background:linear-gradient(#0000,#000c)}
+#tapeBar button{background:#000a;border-color:#fff3;color:#fff}
+#ask{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#101320f2;border-top:1px solid var(--line);padding:16px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));text-align:center}
+#askTitle{font-size:24px;font-weight:800}
+#askSub{color:var(--dim);margin:4px 0 12px}
+#askBtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;max-width:620px;margin:0 auto}
+#askBtns button{padding:16px 8px;font-size:17px}
+#heard{font-size:13px;color:var(--dim);margin-top:8px;min-height:18px}
+#tape.audioOnly #cam{display:none}
+#tape.audioOnly{background:var(--bg)}
+#tape.audioOnly #prompter{background:none;top:4vh}
+/* ---- v4: queue controls, framing, voice ---- */
+.qctl{display:flex;gap:6px;margin-left:auto}
+.qctl button{padding:6px 11px;font-size:15px;border-radius:10px}
+.ghd{display:flex;align-items:flex-start;gap:8px}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.part{font-size:12px;padding:3px 9px;border-radius:8px;background:#0c0f1a;border:1px solid var(--line);color:var(--dim)}
+.part.done{border-color:var(--acc);color:var(--acc)}.part.now{border-color:var(--me);color:var(--me)}
+.deliv{font-size:13px;color:var(--acc);margin:4px 0}
+.plan{background:#6be0b012;border:1px solid #6be0b055;border-radius:12px;padding:10px 12px;margin:10px 0 6px}
+.plan>b{display:block;font-size:12px;letter-spacing:.08em;color:var(--acc);margin-bottom:4px}
+.plan>div{font-size:15px;line-height:1.4;margin:3px 0}
+#pNote{font-size:16px;font-weight:800;color:var(--acc);margin-bottom:4px;text-shadow:0 1px 4px #000}
+#pNote:empty{display:none}
+#slateMarks{margin:6px 0 0;font-size:14px;line-height:1.35;text-align:left;background:#0008;border-radius:12px;padding:10px 12px}
+#slateMarks:empty{display:none}
+.vpill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--dim)}
+.vpill.on{border-color:var(--acc);color:var(--acc)}
+#frameUI{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+#frameUI .top,#frameUI .bot{pointer-events:auto;background:#000b;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left))}
+#frameUI .bot{padding-bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#frameUI .bot button{padding:16px 22px;font-size:18px}
+#frameUI .bot .roll{background:var(--rec);border:0;color:#fff;font-weight:800;min-width:180px}
+#frameGrid{position:absolute;inset:0;pointer-events:none;background:
+ linear-gradient(to right,transparent calc(33.33% - 1px),#fff5 calc(33.33% - 1px),#fff5 33.33%,transparent 33.33%,transparent calc(66.66% - 1px),#fff5 calc(66.66% - 1px),#fff5 66.66%,transparent 66.66%),
+ linear-gradient(to bottom,transparent calc(33.33% - 1px),#fff5 calc(33.33% - 1px),#fff5 33.33%,transparent 33.33%,transparent calc(66.66% - 1px),#fff5 calc(66.66% - 1px),#fff5 66.66%,transparent 66.66%)}
+#frameWarn{color:var(--me);font-weight:800;font-size:18px;margin-top:6px}
+#tapeBar{flex-wrap:wrap}
+#tapeBar button{padding:13px 16px;font-size:16px}
+#tapeBar #tRestart{border-color:var(--me);color:var(--me)}
+#tape.clean #pText,#tape.clean #pNext{display:none}
+#tape.clean #prompter{background:none;padding-bottom:0}
+#tape.clean #pWho{display:inline-block;background:#000a;border-radius:8px;padding:4px 10px}
+#tapeBar #tClean.on{border-color:#ffd54a;color:#ffd54a}
+#tapeBar #tStop{border-color:var(--rec);color:#fff}
+#tapeBar #tKeep{border-color:var(--acc);color:var(--acc);font-weight:800}
+#tapeBar #tExit{font-size:14px;padding:13px 12px;opacity:.85}
+#tVoice{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 4px);z-index:3;font-size:12px;color:#fffa;display:none}
+.tapefile{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.tapefile video{width:100%;border-radius:12px;background:#000;margin:6px 0}
+.keeps{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.keepchip{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.keepchip button{border:0;border-radius:0;padding:8px 11px;font-size:14px;background:#0c0f1a}
+.keepchip .kx{color:var(--bad);font-weight:800;border-left:1px solid var(--line)}
+.donecard{opacity:.92}
+.donecard .row{flex-wrap:wrap;gap:8px}
+.doneHead{width:100%;text-align:left;margin-top:18px}
+.keepchip .kt{border-left:1px solid var(--line);color:var(--dim);font-weight:700}
+.keepchip .ks.on{color:#ffd54a}
+.fixnote{background:#1d2a1a;border:1px solid #3c6b2e;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px}
+.fixnote button{margin-left:8px;padding:4px 10px;font-size:13px}
+@media (orientation:landscape){
+  #pText{font-size:calc(var(--pfs,30px) * 1.1);max-height:58vh}
+  #tape.audioOnly #prompter{top:2vh}
+  #pNext{max-height:16vh}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ TODAY ============ -->
+<main id="today" class="wrap">
+  <div class="row"><div class="grow"><h1>Today</h1><div id="todayDate" class="dim"></div><div class="small dim">Revolution <span class="appver"></span></div></div><button class="ghost" id="menuBtn" aria-label="Menu">☰</button></div>
+  <p id="homeMsg" class="msg" hidden></p>
+  <div class="row small dim" style="margin-top:6px"><span id="syncLine">Checking Gmail…</span><button class="ghost small" id="syncBtn" style="padding:4px 10px">↻</button></div>
+  <div id="reviewBanner" class="ok-msg" hidden style="margin-top:12px;cursor:pointer"></div>
+  <div id="inboxBox"></div>
+  <div id="nextUp"></div>
+  <div id="photoBox"></div>
+  <div id="restH" hidden><h2>Also today</h2></div>
+  <div id="rest"></div>
+  <div id="doneBox"></div>
+</main>
+<div id="player" hidden style="position:fixed;inset:0;background:#000e;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px"><video id="playerV" controls playsinline style="max-width:100%;max-height:80vh;border-radius:10px"></video><button class="ghost" id="playerX" style="margin-top:14px">Close</button></div>
+
+<!-- ============ SETUP (Revolution) ============ -->
+<main id="setup" class="wrap" hidden></main>
+
+<!-- ============ REVIEW ============ -->
+<main id="review" class="wrap" hidden>
+  <div class="row"><button class="ghost" id="reviewBack">‹ Today</button></div>
+  <h1>Review &amp; submit</h1>
+  <div id="reviewList"></div>
+</main>
+
+<!-- ============ MY TAPES (everything kept on this phone) ============ -->
+<main id="tapes" class="wrap" hidden>
+  <div class="row"><button class="ghost" id="tapesBack">‹ Today</button></div>
+  <h1>My tapes</h1>
+  <p class="dim small">Every finished edit and every keeper you film on this phone stays here until <b>you</b> delete it — closing the app or swiping it away doesn't lose anything. Tap <b>Save</b> to copy one to Files (iCloud Drive › Revolution › Tapes syncs to your Mac).</p>
+  <p id="storeLine" class="small dim"></p>
+  <div id="tapesList"></div>
+</main>
+
+<!-- ============ ADD BY HAND (rarely needed) ============ -->
+<main id="edit" class="wrap" hidden>
+  <div class="row"><button class="ghost" id="editBack">‹ Today</button><span class="grow"></span><button class="ghost" id="delBtn">Delete</button></div>
+  <h1 id="eTitle">Add an audition</h1>
+  <p class="dim small">Auditions from your casting emails fill this in on their own. Use this for anything that came another way.</p>
+  <label class="f">Project</label><input id="fProject">
+  <div class="row"><div class="grow"><label class="f">Your role</label><input id="fRole"></div><div class="grow"><label class="f">Due</label><input id="fDue" type="datetime-local"></div></div>
+  <label class="f">Wardrobe</label><input id="fWardrobe" placeholder="e.g. jeans, neutral tee, no logos">
+  <label class="f">Look (hair, facial hair, glasses)</label><input id="fLook">
+  <div class="row"><div class="grow"><label class="f">Framing</label><input id="fFraming" value="Medium close-up (chest up)"></div><div class="grow"><label class="f">Keepers wanted</label><input id="fTakes" type="number" min="1" max="6" value="1"></div></div>
+  <div class="row"><div class="grow"><label class="f">Slate</label><select id="fSlate"><option value="head">At the start</option><option value="tail">Tail slate (at the end)</option><option value="none">No slate</option></select></div><div class="grow"><label class="f">Max file size (MB)</label><input id="fMax" type="number" value="100"></div></div>
+  <label class="f">Slate words</label><input id="fSlateText">
+  <label class="f">Direction</label><textarea id="fDirection" style="min-height:60px"></textarea>
+  <label class="f">Upload link</label><input id="fUpload" placeholder="https://…">
+  <label class="f">Sides</label>
+  <div class="row"><button id="sidesBtn">Choose a file</button><input id="sidesFile" type="file" accept=".pdf,.docx,.txt,.md,application/pdf,text/plain" hidden></div>
+  <textarea id="fSides" placeholder="MOM: Did you take out the trash?&#10;DAD: Define “take out.”"></textarea>
+  <p id="editMsg" class="msg" hidden></p>
+  <button class="primary" id="saveBtn" style="margin-top:14px">Add to today</button>
+</main>
+
+<!-- ============ RAW VIDEO ============ -->
+<main id="raw" class="wrap" hidden>
+  <div class="row"><button class="ghost" id="rawBack">‹ Today</button></div>
+  <h1>Edit a raw video</h1>
+  <p class="dim">For a recording made without the app: it finds where you're talking and cuts the dead air.</p>
+  <button id="rawPick">Choose a video</button><input id="rawFile" type="file" accept="video/*" hidden>
+  <p id="rawMsg" class="small"></p>
+  <div id="rawBox" hidden>
+    <video id="rawVid" controls playsinline style="width:100%;border-radius:12px;background:#000;margin-top:10px"></video>
+    <div class="row"><div class="grow"><label class="f">A gap longer than this starts a new piece</label><select id="rGap"><option value="2">2 s</option><option value="3.5" selected>3.5 s</option><option value="6">6 s</option></select></div>
+    <div class="grow"><label class="f">Max file size (MB)</label><input id="rMax" type="number" value="100" min="5"></div></div>
+    <div id="segs"></div>
+    <button class="primary" id="rawGo" style="margin-top:12px">Export the checked pieces</button>
+    <div class="bar" hidden id="rBarBox"><i id="rBar"></i></div>
+    <p id="rOutMsg" class="small"></p><div id="rOut"></div>
+  </div>
+</main>
+
+<!-- ============ MENU ============ -->
+<div id="menu" hidden><div class="panel">
+  <div class="row"><b class="grow">Revolution</b><button class="ghost" id="menuClose">✕</button></div>
+  <button id="mReview">Review &amp; submit</button>
+  <button id="mTapes">🎞 My tapes (saved on this phone)</button>
+  <p class="small dim" id="mVoice"></p><p class="small dim">Version <span class="appver"></span></p>
+  <button id="mAdd">Add an audition by hand</button>
+  <button id="mRaw">Edit a raw video</button>
+  <label class="f">Phone camera</label><select id="oCam"><option value="user">Front (see the prompter)</option><option value="environment">Back</option></select>
+  <label class="f">Mic clean-up (noisy places)</label><select id="oClean"><option value="auto">Off (recommended)</option><option value="on">On — very noisy places only</option></select>
+  <label class="f">Phone quality</label><select id="oRes"><option value="1080">1080p (best)</option><option value="720">720p (smaller files)</option></select>
+  <label class="f">After I stop talking, wait</label><select id="oPause"><option value="700">0.7 s</option><option value="1100">1.1 s</option><option value="1600">1.6 s</option><option value="2400">2.4 s</option></select>
+  <label class="f">Reader speed</label><select id="oRate"><option value="0.9">Slower</option><option value="1">Normal</option><option value="1.1">Faster</option></select>
+  <label class="f">Prompter text</label><select id="oFont"><option value="24">Small</option><option value="30">Medium</option><option value="38">Large</option><option value="46">Huge</option></select>
+  <p class="small dim">The reader's voices are made on the phone (women's parts get a woman's voice, men's a man's). Each line is made once, ahead of time, and kept.</p>
+  <button class="ghost small" id="mClear">Clear today's queue</button>
+  <div id="revMenu"></div>
+</div></div>
+
+<!-- ============ TAPING ============ -->
+<div id="tape" hidden>
+  <video id="cam" playsinline muted autoplay></video>
+  <div id="prompter"><div id="pNote"></div><div id="pWho"></div><div id="pText"></div><div id="pNext"></div></div>
+  <div id="tally"></div>
+  <div id="recDot" hidden>● REC</div>
+  <div id="tapeMsg"></div>
+  <div id="tapeHint"></div>
+  <div id="tapeBar"><button id="tExit">✕ Exit</button><button id="tBack">‹</button><button id="tRestart">↺ Restart take</button><button id="tClean" title="Show/hide the prompter text">Aa</button><button id="tKeep">✓ Keeper</button><button id="tStop">■ Stop take</button><button id="tNext">›</button></div>
+  <div id="frameUI" hidden><div class="top"><div id="frameTitle" style="font-weight:800;font-size:20px"></div><div id="frameSpec" class="small" style="color:#fffc;white-space:pre-line"></div><div id="frameWarn"></div></div>
+    <div class="bot"><button id="fFlip">⟲ Flip camera</button><button id="fBeep">🔊 Test beeps</button><button id="fRoll" class="roll">● ROLL</button></div></div>
+  <div id="frameGrid" hidden></div><div id="camBox"></div>
+  <div id="ask" hidden><div id="askTitle"></div><div id="askSub"></div><div id="askBtns"></div><div id="heard"></div></div>
+</div>
+
+<canvas id="cv" hidden></canvas>
+<video id="xv" playsinline hidden></video>
+
+<script src="rev/parse.js"></script>
+<script src="rev/gmail.js"></script>
+<script src="rev/app.js"></script>
+<script>
+"use strict";
+/*PARSER*/
+const NOT_NAMES = /^(setting|settings|clips?|note|notes|scene|scenario|act|chapter|part|int|ext|legend|source|heads-up|time|location|title|by|draft|date|cut to|fade in|fade out|continued|cont'd)\b/i;
+const SPK = /^([A-Za-z][A-Za-z0-9 .'’#&\-]{0,29}?)\s*(\([^)]{0,60}\))?\s*:\s*(\S.*)$/;
+const CAPNAME = /^([A-Z][A-Z0-9 .'’#&\-]{1,29})(\s*\([^)]{0,40}\))?$/;
+const ENDS = /[.?!…"”’')\]]\s*$/;
+const keyOf = n => n.replace(/\s+/g, ' ').trim().toUpperCase();
+const nice = k => k.toLowerCase().replace(/(^|[\s\-.'’])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+
+function parseScript(raw) {
+  const lines = raw.replace(/\r/g, '').replace(/ /g, ' ').split('\n').map(l => l.replace(/\s+/g, ' ').trim());
+  const blocks = []; let cur = null, blank = true;
+  const isCapName = (l, i) => CAPNAME.test(l) && l.split(' ').length <= 4 && !NOT_NAMES.test(l) && !/ - |^(INT|EXT)\b/.test(l)
+    && blank && lines[i + 1] && !CAPNAME.test(lines[i + 1]);
+  lines.forEach((l, i) => {
+    if (!l) { blank = true; cur = null; return; }
+    if (/^\[.*\]$/.test(l) || /^(page\s*)?\d+\.?$/i.test(l)) { return; }
+    const m = l.match(SPK);
+    if (m && m[1].trim().split(' ').length <= 4 && !NOT_NAMES.test(m[1])) {
+      cur = { t: 'd', who: keyOf(m[1]), text: m[3], caps: m[1] === m[1].toUpperCase() }; blocks.push(cur);
+    } else if (isCapName(l, i)) {
+      cur = { t: 'd', who: keyOf(l.match(CAPNAME)[1]), text: '' }; blocks.push(cur);
+    } else if (cur && cur.t === 'd' && (cur.text === '' || l.length > 60 || ENDS.test(l)) && !NOT_NAMES.test(l)) {
+      cur.text += (cur.text ? ' ' : '') + l;                       // wrapped or continued dialogue
+    } else if (cur && cur.t === 'n' && !blank && !ENDS.test(cur.text) && cur.text.length > 60 && !NOT_NAMES.test(l)) {
+      cur.text += ' ' + l;                                         // wrapped narration
+    } else { cur = { t: 'n', text: l }; blocks.push(cur); }
+    blank = false;
+  });
+  // A "speaker" who only appears once is almost always a label, not a character.
+  const count = {}; blocks.forEach(b => { if (b.t === 'd') count[b.who] = (count[b.who] || 0) + 1; });
+  const many = Object.keys(count).length > 2;
+  blocks.forEach(b => { if (b.t === 'd' && (!b.text || (many && count[b.who] < 2 && !b.caps))) { b.t = 'n'; b.text = nice(b.who) + (b.text ? ': ' + b.text : ''); delete b.who; } });
+  // Scenes, and which narration is worth reading aloud in "brief" mode.
+  const items = []; const scenes = []; let scene = -1, i = 0;
+  const heading = b => b.text.length < 80 && !ENDS.test(b.text) && !NOT_NAMES.test(b.text) && !/^[•\-*]/.test(b.text);
+  while (i < blocks.length) {
+    if (blocks[i].t === 'd') {
+      if (scene < 0) { scene = 0; scenes.push({ title: 'Beginning', start: items.length }); }
+      items.push({ ...blocks[i], scene }); i++; continue;
+    }
+    let j = i; while (j < blocks.length && blocks[j].t === 'n') j++;
+    const run = blocks.slice(i, j); let h = -1;
+    run.forEach((b, k) => { if (heading(b)) h = k; });
+    const firstSetting = run.findIndex(b => /^setting/i.test(b.text));
+    if (firstSetting > 0) { for (let k = firstSetting - 1; k >= 0; k--) if (heading(run[k])) { h = k; break; } }
+    if (h >= 0 || scene < 0) { scene = scenes.length; scenes.push({ title: h >= 0 ? run[h].text : 'Beginning', start: items.length }); }
+    run.forEach((b, k) => items.push({
+      t: 'n', text: b.text, scene,
+      brief: h >= 0 ? (k === h || /^setting/i.test(b.text)) : (b.text.length < 160 && !NOT_NAMES.test(b.text))
+    }));
+    i = j;
+  }
+  const order = []; items.forEach(x => { if (x.t === 'd' && !order.includes(x.who)) order.push(x.who); });
+  const chars = order.map(k => ({ key: k, name: nice(k), n: count[k] }));
+  return { items, scenes, chars };
+}
+const sayable = t => t.replace(/\([^)]{0,600}\)/g, ' ').replace(/\[[^\]]{0,600}\]/g, ' ').replace(/[*_]/g, '').replace(/\s+/g, ' ').trim();
+const words = t => t.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
+function lev(a, b) {
+  const d = []; for (let i = 0; i <= a.length; i++) d[i] = [i];
+  for (let j = 1; j <= b.length; j++) { d[0][j] = j; for (let i = 1; i <= a.length; i++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); }
+  return d[a.length][b.length];
+}
+const stem = w => w.length > 3 ? w.replace(/(ing|ed|es|s)$/, '') : w;
+function close(a, b) {                            // 1 = same word as far as an ear can tell, .5 = sounds roughly like it
+  if (a === b) return 1;
+  if (stem(a) === stem(b) || a + 's' === b || b + 's' === a) return 1;
+  const L = Math.max(a.length, b.length), d = lev(a, b);
+  if ((L >= 4 && d <= 1) || (L >= 7 && d <= 2)) return 1;
+  if (a[0] === b[0] && L >= 3 && d <= Math.ceil(L * 0.45)) return 0.5;
+  return 0;
+}
+const closeMemo = new Map();
+function closeM(a, b) { const k = a + '|' + b; let v = closeMemo.get(k); if (v === undefined) { v = close(a, b); if (closeMemo.size > 20000) closeMemo.clear(); closeMemo.set(k, v); } return v; }
+function matchScore(target, spoken) {            // share of the line that was heard, in order (allowing for mishearing), plus "did they reach the end"
+  if (!target.length) return { score: 1, tail: true };
+  spoken = spoken.slice(-(target.length * 2 + 12));
+  let prev = new Array(spoken.length + 1).fill(0);
+  for (let i = 1; i <= target.length; i++) {
+    const cur = [0];
+    for (let j = 1; j <= spoken.length; j++) cur[j] = Math.max(prev[j], cur[j - 1], prev[j - 1] + closeM(target[i - 1], spoken[j - 1]));
+    prev = cur;
+  }
+  const last = spoken.slice(-6), end = target.slice(-3);
+  return { score: prev[spoken.length] / target.length, tail: target.length <= 4 || end.some(t => last.some(w => closeM(t, w) > 0)) };
+}
+const LWORDS = ['line', 'lines', 'mine', 'lime', 'lyme', 'lying', 'lyin', 'wine', 'vine', 'nine', 'lion', 'lane', 'align'];
+const WEAK = /^(fine|like|light|life|lie|lied|blind|sign|find|kind|wind|why|lines|lined|line's|bline|lean|loin|lan|ly|lai)$/;   // only counts when said completely alone
+const NUM = { one: 1, first: 1, two: 2, second: 2, to: 2, too: 2, three: 3, third: 3, four: 4, for: 4, fourth: 4, five: 5, fifth: 5, six: 6, sixth: 6, seven: 7, seventh: 7, eight: 8, eighth: 8, nine: 9, ninth: 9, ten: 10, tenth: 10, eleven: 11, twelve: 12 };
+const PARTNER = /^(hey |ok |okay )?(scene )?partner /;
+function parseCommand(p) {
+  p = p.replace(PARTNER, '').replace(/\b(please|okay|ok|um|uh|now)\b/g, '').replace(/\s+/g, ' ').trim();
+  const L = '(' + LWORDS.join('|') + ')', t = r => new RegExp(r.replace(/L/g, L)).test(p);
+  if (t('^(L|L L|a L|the L|my L|whats my L|what is my L|whats the L|give me (the|my) L|prompt|prompt me)$')) return 'line';
+  let m = p.match(/^(?:go to |jump to |skip to |take me to )?scene (?:number )?(\d+|[a-z]+)$/) || p.match(/^(?:go to |jump to |skip to )?(?:the )?([a-z]+) scene$/);
+  if (m && !/^(next|previous|last|this|the|that)$/.test(m[1]) && (+m[1] || NUM[m[1]])) return 'scene:' + (+m[1] || NUM[m[1]]);
+  if (t('^(go to |skip to |jump to |on to )?(the )?next scene$|^skip (this |the )?scene$')) return 'nextscene';
+  if (t('^(go to |go back to |back to |jump to )?(the )?(previous|last|prior) scene$|^back (a|one) scene$')) return 'prevscene';
+  if (t('^(go to |go back to |back to |from |take it from )?(the )?(beginning|start|top) of (this|the) scene$|^(go to |go back to )?this scenes (beginning|start|top)$|^(start|begin|take) (this|the) scene (over|again|from the top)$|^restart( (this|the) scene)?$|^start over$|^(take it )?from the top$|^top of (the )?scene$')) return 'top';
+  if (t('^(go to |go back to |back to |from |take it from )?(the )?(very )?(beginning|start|top)( of (this|the) (script|play|show|whole thing|whole script))?$|^(restart|start) (the |this )?(whole )?script( over)?$')) return 'begin';
+  if (t('^(go to |go to the |the |on to the )?next( L| one)?$|^skip( it| that| this| ahead| L)?$|^move on$|^keep going$')) return 'next';
+  if (t('^(go to |go to the |go back to the |back to the |the )?(previous|last|prior)( L| one)?$|^go back( one| a L| one L)?$|^back up$|^back one$')) return 'prev';
+  if (t('^(say that again|repeat|repeat that|again|one more time|what was that|what did (she|he|they) say)$')) return 'again';
+  if (t('^(pause|stop|hold on|hold up|wait)$')) return 'pause';
+  if (t('^(resume|continue|go on|go ahead|unpause|play|carry on)$')) return 'resume';
+  if (t('^(where am i|where are we|what scene( is this| am i in| are we in| are we on)?|which scene( is this)?)$')) return 'where';
+  return null;
+}
+const lnorm = w => LWORDS.includes(w) ? 'line' : w;
+function hasSeq(hay, seq) {                       // are these words, in this order, part of the script line itself?
+  hay = hay.map(lnorm); seq = seq.map(lnorm);
+  for (let i = 0; i + seq.length <= hay.length; i++) if (seq.every((x, k) => hay[i + k] === x)) return i;
+  return -1;
+}
+/* What, if anything, did the actor just ask for? `attempt` = everything said this turn, `phrase` = what was said since the last pause,
+   `target` = the words of the actor's own current line ([] when it is not their turn), `done` = they have already said the line. */
+function findCommand(attempt, phrase, target, done) {
+  if (!phrase.length) return null;
+  for (let n = Math.min(9, attempt.length); n >= 1; n--) {
+    const tail = attempt.slice(-n), raw = tail.join(' '), c = parseCommand(raw);
+    if (!c) continue;
+    if (PARTNER.test(raw)) return c;                                  // "Partner, line" always counts
+    const at = target.length ? hasSeq(target, tail) : -1;
+    if (at < 0) return (c === 'line' && done && !/\b(line|prompt)\b/.test(raw)) ? null : c;
+    return (n === attempt.length && at > 0) ? c : null;               // those words are in the script: only a command if nothing else was said
+  }
+  if (target.length && phrase.length === 1 && WEAK.test(phrase[0]) && !target.includes(phrase[0]) && !done) return 'line';
+  return null;
+}
+
+
+/* ================= Revolution (engine from Self-Tape Studio) ================= */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+let auds = store.get('st3.auds', []);
+let opts = Object.assign({ mode: 'phone', cam: 'user', res: '1080', pause: '1100', rate: '1', font: '30', clean: 'auto' }, store.get('st3.opts', {}));
+if (!store.get('st3.q1080', false)) { opts.res = '1080'; store.set('st3.q1080', true); store.set('st3.opts', opts); }   // everyone moves up to 1080p once
+opts.mode = 'phone';                                   // separate-camera (Pocket 3) finishing arrives with the desktop helper
+const saveAll = () => store.set('st3.auds', auds) && store.set('st3.opts', opts);
+window.getAuds = () => auds; window.isRunning = () => !!run; window.saveAll = saveAll; window.opts = opts;
+const SCREENS = ['today', 'review', 'edit', 'raw', 'tapes', 'setup'];
+function show(id) { SCREENS.forEach(x => $(x).hidden = x !== id); $('tape').hidden = true; $('menu').hidden = true; window.scrollTo(0, 0); }
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let A = null, P = null;
+
+/* ---------- video storage (IndexedDB) ---------- */
+const DB = new Promise((ok, no) => { const r = indexedDB.open('selftape', 1); r.onupgradeneeded = () => r.result.createObjectStore('takes', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+async function tx(mode, fn) { const db = await DB; return new Promise((ok, no) => { const t = db.transaction('takes', mode), s = t.objectStore('takes'); const r = fn(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); }
+const putVid = v => tx('readwrite', s => s.put(v));
+const getVid = id => tx('readonly', s => s.get(id));
+const delVid = id => tx('readwrite', s => s.delete(id));
+const allVids = () => tx('readonly', s => s.getAll());
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+
+/* ---------- files ---------- */
+function loadLib(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Could not load the file reader. Open the app once with internet, then it works offline.')); document.head.appendChild(s); }); }
+async function readFile(f) {
+  const name = f.name.toLowerCase();
+  if (name.endsWith('.docx')) { if (!window.mammoth) await loadLib('lib/mammoth.browser.min.js'); return (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value; }
+  if (name.endsWith('.pdf') || f.type === 'application/pdf') {
+    if (!window.pdfjsLib) await loadLib('lib/pdf.min.js');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
+    const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise; const out = [];
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const tc = await (await pdf.getPage(n)).getTextContent(); const rows = [];
+      tc.items.filter(it => it.str && it.str.trim()).forEach(it => { const y = it.transform[5], x = it.transform[4]; let r = rows.find(r => Math.abs(r.y - y) < 3); if (!r) { r = { y, parts: [] }; rows.push(r); } r.parts.push({ x, s: it.str }); });
+      rows.sort((a, b) => b.y - a.y);
+      const gaps = rows.slice(1).map((r, i) => rows[i].y - r.y).sort((a, b) => a - b), usual = gaps[Math.floor(gaps.length / 2)] || 14;
+      rows.forEach((r, i) => { if (i && rows[i - 1].y - r.y > usual * 1.5) out.push(''); out.push(r.parts.sort((a, b) => a.x - b.x).map(p => p.s).join(' ')); });
+      out.push('');
+    }
+    const text = out.join('\n');
+    if (text.replace(/\s/g, '').length < 40) throw new Error('This PDF is a scan (pictures of pages), so there is no text to pull out. Paste the text instead (or type the lines in).');
+    return text;
+  }
+  if (/\.(doc|pages)$/.test(name)) throw new Error('Please save it as .docx or PDF first, or paste the text.');
+  return await f.text();
+}
+
+
+/* ---------- auditions arrive from the email reader ---------- */
+const SLATES = { head: 'At the start', tail: 'Tail slate — at the very end', none: 'No slate for this one' };
+function normalize(p, i) {
+  const a = { id: p.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), status: 'todo', voices: {} };
+  ['project', 'role', 'me', 'source', 'due', 'shoot', 'platform', 'uploadUrl', 'submitNote', 'wardrobe', 'look', 'framing', 'camera', 'direction',
+   'character', 'instructions', 'sides', 'slateText', 'rateInfo', 'notes', 'fileName', 'group', 'groupTitle', 'delivery', 'partLabel', 'agentEmail', 'agentName', 'noteDetail', 'castingName', 'groupFile', 'slateFraming', 'task', 'formUrl', 'photoNote', 'mailThread'].forEach(k => a[k] = p[k] != null ? String(p[k]) : '');
+  // one audition can arrive as several pieces (Scene 1, Scene 2, Slate…) — they share a group and are filmed in one sitting
+  a.needsSides = !!p.needsSides && !String(a.sides).trim();
+  if (!a.group) a.group = a.uploadUrl || a.id;
+  a.isSlate = !String(a.sides).trim() && /(^|[\s_—-])slate\b/i.test(a.project + ' ' + a.fileName);
+  if (!a.partLabel) { const m = (a.project + ' ' + a.fileName).match(/\b(?:sc|scene)\s*(\d+)/i); a.partLabel = a.isSlate ? 'Slate' : m ? 'Scene ' + m[1] : ''; }
+  a.delivery = a.delivery === 'separate' ? 'separate' : a.delivery === 'single' ? 'single' : '';
+  let sl = String(p.slate || '').toLowerCase();
+  if (!['head', 'tail', 'none'].includes(sl)) { if (p.slate && !a.slateText) a.slateText = String(p.slate); sl = a.slateText ? 'head' : 'none'; }
+  a.slate = sl;
+  if (a.isSlate) { a.slate = 'head'; a.slateText = a.slateText || a.direction || Rev.slateDefault(); }
+  if (a.slate !== 'none' && !a.slateText) a.slateText = Rev.slateDefault();
+  if (!a.slateFraming && a.slate !== 'none') a.slateFraming = slateFramingFrom([a.direction, a.instructions, a.framing, a.notes, p.slateNotes].join(' . '));
+  a.takes = a.isSlate ? 0 : Math.max(1, Math.min(6, parseInt(p.takes) || 1));
+  a.qIndex = +p.qIndex || 0;
+  a.maxMB = +p.maxMB || 100;
+  a.minutes = +p.minutes || 0;
+  if (a.due && /^\d{4}-\d\d-\d\d$/.test(a.due)) a.due += 'T17:00';
+  a.due = a.due.slice(0, 16);
+  a.order = p.order != null ? +p.order : i;
+  // audio-only (voiceover) auditions: no camera, no wardrobe — one audio file
+  a.audio = isAudioP(p);
+  // a different task for each take (e.g. Take 1 American accent, Take 2 British) — still ONE audition, ONE card
+  a.takeNotes = Array.isArray(p.takeNotes) ? p.takeNotes.map(x => String(x == null ? '' : x).trim()).filter(Boolean).slice(0, 6) : [];
+  if (!a.isSlate && a.takeNotes.length > a.takes) a.takes = Math.min(6, a.takeNotes.length);
+  // step-by-step slate (close-up → profiles → hands → full body…), and whether casting wants it as ONE continuous shot
+  const slTxt = slateSentences([a.direction, a.instructions, a.notes, p.slateNotes, a.slateFraming].join(' . '));
+  a.slateOneShot = p.slateOneShot === true || /^(true|yes|1)$/i.test(String(p.slateOneShot || '')) || (p.slateOneShot == null && /\b(one|single) (continuous|unbroken|uncut)|\bcontinuous (shot|take)|\bunedited\b|\bno cuts?\b|\bwithout (cutting|cuts|editing)\b|\bdon'?t (cut|edit)\b/i.test(slTxt));
+  a.slateSteps = a.slate === 'none' || a.audio ? [] : slateStepsOf(p, a, slTxt);
+  if (a.audio && a.slate !== 'none') a.slateFraming = 'Audio only';
+  return a;
+}
+function isAudioP(p) {
+  if (/^audio$/i.test(String(p.media || '').trim())) return true;
+  if (/^video$/i.test(String(p.media || '').trim())) return false;
+  return /\baudio[\s-]?only\b|\b(audio|mp3|wav|m4a) (file|upload|recording|only)\b|\(audio upload\)/i.test([p.framing, p.camera, p.platform].join(' '));
+}
+// the sentences where casting talks about the slate (that's where profile / hands / full-body instructions live)
+function slateSentences(txt) { return String(txt || '').split(/(?<=[.!?\n])\s+/).filter(x => /slate/i.test(x)).join(' '); }
+const SLATE_AT = t => { t = String(t || ''); if (/full[\s-]?(body|length)|head[\s-]?to[\s-]?toe|\bwide\b/i.test(t)) return 'Full body'; if (/waist|mid[\s-]?shot|\bmedium\b(?![\s-]?close)/i.test(t)) return 'Waist up'; if (/close|chest|shoulders?|head[\s-]?and/i.test(t)) return 'Close-up'; return t.trim(); };
+function slateStepsOf(p, a, slTxt) {
+  let st = [];
+  if (Array.isArray(p.slateSteps)) st = p.slateSteps.map(x => typeof x === 'string' ? { do: x } : (x || {})).map(x => ({ at: SLATE_AT(x.at || x.framing || x.position || ''), do: String(x.do || x.action || x.text || '').trim(), say: String(x.say || '').trim(), sec: Math.max(0, Math.min(20, +x.sec || 0)) })).filter(x => x.do || x.say);
+  else st = slateStepsFrom(slTxt, a);
+  if (st.length < 2) return [];                                   // a plain slate stays a plain, one-step slate
+  let cur = st[0].at || (a.slateFraming && !/same/i.test(a.slateFraming) ? SLATE_AT(a.slateFraming) : '') || 'Close-up';
+  st.forEach(x => { if (x.at) cur = x.at; else x.at = cur; });
+  if (!st.some(x => x.say)) { st[0].say = a.slateText; if (!st[0].do) st[0].do = 'Smile'; }
+  st.forEach(x => { if (!x.sec) x.sec = x.say ? 0 : /profile/i.test(x.do) ? 6 : 4; });
+  return st.slice(0, 8);
+}
+// Read a multi-part slate out of casting's own words, in the order they wrote it
+function slateStepsFrom(t, a) {
+  if (!t) return [];
+  const hits = [], find = (re, step) => { const m = t.match(re); if (m) hits.push(Object.assign({ i: m.index }, step)); };
+  find(/profiles?/i, { do: 'Turn to your LEFT profile… hold… then your RIGHT profile… hold. Back to camera.', sec: 6 });
+  find(/\bhands?\b/i, { do: 'Hands up in front of your face — palms to camera… then flip to the backs.', sec: 5 });
+  find(/full[\s-]?(body|length)|head[\s-]?to[\s-]?toe/i, { at: 'Full body', do: 'Full body — arms relaxed at your sides. Hold still, small smile.', sec: 4 });
+  if (!hits.length) return [];
+  const startAt = /waist[\s-]?up|mid[\s-]?shot|\bmedium\b(?![\s-]?close)/i.test(t) && !/close[\s-]?up/i.test(t) ? 'Waist up' : /close[\s-]?up|chest[\s-]?up|shoulders?[\s-]?up|head[\s-]?and[\s-]?shoulders|medium close/i.test(t) ? 'Close-up' : '';
+  const first = { at: startAt, say: a.slateText, do: /smile/i.test(t) ? 'Smile' : '', sec: 0 };
+  // a slate that's ONLY "full body" isn't a multi-step slate
+  if (hits.length === 1 && hits[0].at === 'Full body' && !startAt) return [];
+  return [first].concat(hits.sort((x, y) => x.i - y.i).map(({ i, ...x }) => x));
+}
+async function inflate(s) {
+  s = decodeURIComponent(s.trim()); let z = false;
+  if (s.startsWith('z.')) { z = true; s = s.slice(2); }
+  const bin = Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  let bytes = bin;
+  if (z) bytes = new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function takeIn(list) {
+  list.forEach((p, i) => {
+    const a = normalize(p, i);
+    const old = auds.find(x => (p.id && x.id === p.id) || (a.project && x.project === a.project && x.role === a.role && (x.partLabel || '') === (a.partLabel || '') && (x.fileName || '') === (a.fileName || '') && !(p.id && auds.some(y => y.id === p.id))));
+    if (old) { const keep = { id: old.id, status: old.status, voices: old.voices, finalId: old.finalId, kept: old.kept }; if (old.me && !p.me) keep.me = old.me; Object.assign(old, a, keep); }
+    else auds.push(a);
+  });
+  saveAll();
+}
+async function openFromHash() {
+  const m = location.hash.match(/[#&](queue|packet)=([^&]+)/); if (!m) return;
+  try {
+    const data = await inflate(m[2]);
+    takeIn(m[1] === 'queue' ? (data.auditions || []) : [data]);
+    history.replaceState(null, '', location.pathname);
+  } catch (e) { homeMsg('That link could not be read: ' + e.message); }
+}
+function homeMsg(t) { $('homeMsg').hidden = !t; $('homeMsg').textContent = t || ''; }
+
+/* ---------- new auditions come straight from the actor's own Gmail (rev/gmail.js + rev/parse.js) ---------- */
+const syncQueue = manual => Rev.check(manual);
+$('syncBtn').onclick = () => syncQueue(true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !run) syncQueue(); });
+window.addEventListener('focus', () => { if (!run) syncQueue(); });
+
+/* ---------- Today ---------- */
+function dueInfo(due) {
+  if (!due) return { cls: '', txt: 'No deadline given' };
+  const d = new Date(due), ms = d - Date.now(), h = ms / 36e5;
+  const when = d.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit', month: h > 120 ? 'short' : undefined, day: h > 120 ? 'numeric' : undefined });
+  if (ms < 0) return { cls: 'late', txt: 'Was due ' + when };
+  return { cls: h < 24 ? 'due' : '', txt: 'Due ' + when + (h < 24 ? ` · ${h < 1 ? Math.max(1, Math.round(h * 60)) + ' min' : Math.round(h) + ' h'} left` : '') };
+}
+const isDone = a => a.status === 'approved' || a.status === 'gone';
+const active = () => auds.filter(a => !isDone(a) && !a.task).sort((a, b) => a.order - b.order || (a.due || '9').localeCompare(b.due || '9'));
+const todo = () => active().filter(a => a.status === 'todo');
+/* ---------- finished auditions: off Today right away, kept 48 h under "Recently finished" so you can fix or redo ---------- */
+const KEEP_DONE = 48 * 3600e3;
+function markDone(units, how) { const t = Date.now(); units.forEach(u => { u.status = how === 'pass' ? 'gone' : 'approved'; u.doneAt = t; u.doneHow = how; }); }
+function purgeDone() {
+  let n = 0; const now = Date.now();
+  auds.forEach(a => { if (isDone(a) && !a.doneAt) { a.doneAt = now; n++; } });
+  const before = auds.length; auds = auds.filter(a => !(isDone(a) && now - a.doneAt > KEEP_DONE));
+  if (n || auds.length !== before) saveAll();
+}
+function finishedGroups() {
+  const map = new Map();
+  auds.filter(isDone).forEach(u => { const k = u.group || u.id; if (!map.has(k)) map.set(k, { key: k, units: [] }); map.get(k).units.push(u); });
+  return [...map.values()].map(g => (g.title = groupTitle(g), g.doneAt = Math.max(...g.units.map(u => u.doneAt || 0)), g.how = g.units[0].doneHow || (g.units[0].status === 'gone' ? 'pass' : 'submitted'), g)).sort((a, b) => b.doneAt - a.doneAt);
+}
+const agoTxt = t => { const h = (Date.now() - t) / 3600e3; return h < 1 ? Math.max(1, Math.round(h * 60)) + ' min ago' : Math.round(h) + ' h ago'; };
+function dots(a, filled) {
+  let h = '<span class="dots">';
+  if (a.slate !== 'none') h += `<i class="sq${filled && filled.slate ? ' on' : ''}"></i>`;
+  for (let i = 0; i < a.takes; i++) h += `<i class="${filled && filled.n > i ? 'on' : ''}"></i>`;
+  return h + '</span>';
+}
+function req(icon, label, value, first) {
+  if (!value) return '';
+  return `<div class="req${first ? ' first' : ''}"><span class="ic">${icon}</span><div><b>${label}</b><span class="v">${esc(value).replace(/\n/g, '<br>')}</span></div></div>`;
+}
+function resolveMe(a, p) {
+  const tryKey = n => { if (!n) return null; const k = keyOf(n.replace(/\(.*?\)/g, '')); return p.chars.find(c => c.key === k) || p.chars.find(c => c.key.includes(k) || k.includes(c.key)) || null; };
+  const hit = tryKey(a.me) || tryKey(a.role);
+  if (hit) return hit.key;
+  if (p.chars.length === 1) return p.chars[0].key;
+  return null;
+}
+/* ---------- auditions = groups of pieces (Scene 1, Scene 2, Slate…) ---------- */
+let gorder = store.get('st3.gorder', {});           // only set when YOU move something
+let skipped = new Set(store.get('st3.skip', [])), nowKey = store.get('st3.now', '');    // "skip for now" — the prescribed order itself never changes
+const saveSkip = () => store.set('st3.skip', [...skipped]);
+function groupTitle(g) {
+  const h = g.units[0]; if (h.groupTitle) return h.groupTitle;
+  const t = (h.project || 'Audition').replace(/\s*[—–-]?\s*\b(sc(ene)?\s*\d+|slate)\b\s*$/i, '').trim();
+  return t || h.project || 'Audition';
+}
+function groupStatus(g) {
+  const st = g.units.map(u => u.status);
+  if (st.every(s => s === 'approved')) return 'approved';
+  if (st.every(s => s === 'taped' || s === 'approved')) return 'taped';
+  if (st.every(s => s !== 'todo')) return st.some(s => s === 'filmed') ? 'filmed' : 'shot';
+  if (st.some(s => s !== 'todo') || g.units.some(u => u.kept && u.kept.length)) return 'partial';
+  return 'todo';
+}
+function groups() {
+  const map = new Map();
+  active().forEach(u => { if (!map.has(u.group)) map.set(u.group, { key: u.group, units: [] }); map.get(u.group).units.push(u); });
+  const gs = [...map.values()];
+  gs.forEach(g => {
+    g.units.sort((x, y) => x.order - y.order);
+    g.base = Math.min(...g.units.map(u => u.order));
+    g.order = gorder[g.key] != null ? gorder[g.key] : g.base;
+    g.title = groupTitle(g); g.status = groupStatus(g);
+    g.delivery = g.units.find(u => u.delivery) ? g.units.find(u => u.delivery).delivery : 'single';
+    g.due = g.units.map(u => u.due).filter(Boolean).sort()[0] || '';
+  });
+  return gs.sort((x, y) => x.order - y.order || x.base - y.base);
+}
+const openG = g => ['todo', 'partial'].includes(g.status);
+function nextGroup(gs) {
+  const open = gs.filter(openG), now = open.find(g => g.key === nowKey);
+  if (now) return now;
+  return open.find(g => !skipped.has(g.key)) || open[0] || null;
+}
+function moveGroup(g, dir) {
+  const gs = groups(); const i = gs.findIndex(x => x.key === g.key), j = i + dir;
+  if (i < 0 || j < 0 || j >= gs.length) return;
+  [gs[i], gs[j]] = [gs[j], gs[i]];
+  gs.forEach((x, k) => gorder[x.key] = k); store.set('st3.gorder', gorder);
+  renderToday();
+}
+function leftToDo(g) {
+  return g.units.filter(u => u.status === 'todo').map(u => {
+    const k = u.kept || [], sl = k.some(x => x.kind === 'slate'), sc = k.filter(x => x.kind !== 'slate').length, need = [];
+    if (u.slate !== 'none' && !sl) need.push('slate'); if (u.takes > sc) need.push((u.takes - sc) + ' take' + (u.takes - sc > 1 ? 's' : ''));
+    return (u.partLabel ? u.partLabel + ': ' : '') + (need.join(' + ') || 'one more pass');
+  }).join(' · ');
+}
+function deliveryLine(g) {
+  const n = g.units.length;
+  if (n === 1) { const u = g.units[0]; return u.slate !== 'none' && u.takes ? `One video: ${u.slate === 'tail' ? u.takes + ' take' + (u.takes > 1 ? 's' : '') + ' + tail slate' : 'slate + ' + u.takes + ' take' + (u.takes > 1 ? 's' : '')}` : 'One video'; }
+  return g.delivery === 'separate'
+    ? `${n} separate files, uploaded in this order (casting asked for it): ${g.units.map(u => u.fileName || u.partLabel).join(', ')}`
+    : `Edited into ONE video: ${g.units.map(u => u.partLabel || 'part').join(' + ')}`;
+}
+const stepShort = (x, prev) => (prev && prev.at === x.at ? '' : x.at.toUpperCase() + ': ') + (x.say ? 'name' + (/smile/i.test(x.do) ? ' + smile' : '') : /profile/i.test(x.do) ? 'profiles' : /\bhands?\b/i.test(x.do) ? 'hands' : x.at === 'Full body' && (!prev || prev.at !== x.at) ? 'hold' : x.do.split(/[.,;—]/)[0].trim().toLowerCase().slice(0, 28));
+function slatePlan(u) {
+  if (!u || u.slate === 'none') return '';
+  const where = u.slate === 'tail' ? 'Slate at the END (tail slate)' : 'Slate at the beginning';
+  if (u.audio) return where + ' — say it into the mic.';
+  const st = u.slateSteps || [];
+  if (st.length > 1) {
+    const moves = st.some((x, i) => i && x.at !== st[i - 1].at);
+    return `${where}, ${st.length} steps: ${st.map((x, i) => stepShort(x, st[i - 1])).join(' → ')}.` + (moves ? (u.slateOneShot ? ' ONE continuous shot (casting asked) — walk briskly between your marks.' : ' The walk between marks gets cut out.') : '');
+  }
+  return `${where} · ${slateLook(u)}.`;
+}
+const numWord = n => ['zero', 'one', 'two', 'three', 'four', 'five', 'six'][n] || String(n);
+const capFirst = t => t.charAt(0).toUpperCase() + t.slice(1);
+function planLines(g) {
+  const L = [], us = g.units, sl = us.find(u => u.isSlate) || us.find(u => u.slate !== 'none'), sc = us.filter(u => !u.isSlate), audio = us.some(u => u.audio);
+  if (audio) L.push('🎙 AUDIO ONLY — no camera, no wardrobe. Phone 6–8 in from your mouth, slightly off to the side; closet or soft room.');
+  if (sl) L.push('🪧 ' + slatePlan(sl)); else L.push('🪧 No slate.');
+  if (sc.length === 1) {
+    const u = sc[0], lines = parseScript(u.sides || '').chars.length > 0;
+    let t = `🎬 ${capFirst(numWord(u.takes))} take${u.takes > 1 ? 's' : ''}${lines ? '' : ', no lines (improv / physical)'}`;
+    if (u.takeNotes && u.takeNotes.length) t += ': ' + u.takeNotes.map((x, i) => `${i + 1}) ${x.length > 70 ? x.slice(0, 68) + '…' : x}`).join('   ');
+    L.push(t + '.');
+  } else if (sc.length > 1 && sc.every(u => /^take\b/i.test(u.partLabel || ''))) {
+    L.push(`🎬 ${capFirst(numWord(sc.length))} takes, ` + sc.map(u => `${u.partLabel}${u.direction ? ': ' + u.direction.replace(/^.*?TAKE\s*\d+\s*:\s*/i, '').slice(0, 50) + (u.direction.length > 50 ? '…' : '') : ''}`).join('  ·  ') + '.');
+  } else if (sc.length > 1) {
+    const same = sc.every(u => u.takes === sc[0].takes);
+    L.push(`🎬 ${capFirst(numWord(sc.length))} scenes, ` + (same ? `${numWord(sc[0].takes)} take${sc[0].takes > 1 ? 's' : ''} each.` : sc.map(u => `${u.partLabel || 'scene'} ×${u.takes}`).join(', ') + '.'));
+  }
+  const n = us.length;
+  if (audio) L.push('📦 Edited into ONE audio file' + (n > 1 || (sc[0] && sc[0].takes > 1) || sl ? ' (slate + every keeper, in order).' : '.'));
+  else if (n > 1 && g.delivery === 'separate') L.push(`📦 Edited as ${numWord(n)} SEPARATE videos (casting asked), uploaded in this order: ${us.map(u => u.fileName || u.partLabel).join(', ')}.`);
+  else L.push('📦 Edited together as ONE video.');
+  return L;
+}
+const planHtml = g => `<div class="plan"><b>THE PLAN</b>${planLines(g).map(x => `<div>${esc(x)}</div>`).join('')}</div>`;
+function partsHtml(g, cur) {
+  return '<div class="parts">' + g.units.map(u => `<span class="part${u.status !== 'todo' ? ' done' : u === cur ? ' now' : ''}">${u.status !== 'todo' ? '✓ ' : ''}${esc(u.partLabel || 'Tape')}${u.isSlate ? '' : u.takes > 1 ? ' ×' + u.takes : ''}</span>`).join('') + '</div>';
+}
+function voicePill() {
+  if (Voice.state === 'ready' && Reader.state === 'ready') return '<span id="vp" class="vpill on">🎙 Voice + reader ready</span>';
+  if (Voice.state === 'ready') return `<span id="vp" class="vpill">${Reader.state === 'error' ? '🎙 Voice ready · reader off' : '🎙 Voice ready · reader setting up…'}</span>`;
+  if (Voice.state === 'loading') return `<span id="vp" class="vpill">🎙 ${Voice.pct >= 100 ? 'Voice: almost ready…' : 'Setting up voice… ' + (Voice.pct || 0) + '%'}</span>`;
+  if (Voice.state === 'error') return '<span id="vp" class="vpill">🎙 Voice off — buttons work</span>';
+  return '<span id="vp"></span>';
+}
+async function renderToday() {
+  $('todayDate').textContent = new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+  const gs = groups(), g = nextGroup(gs), box = $('nextUp'); box.textContent = '';
+  const finals = gs.filter(x => x.status === 'taped' || x.status === 'shot');
+  $('reviewBanner').hidden = !finals.length;
+  $('reviewBanner').innerHTML = `🎞 <b>${finals.length} audition${finals.length === 1 ? '' : 's'} ready to review &amp; submit</b> ›`;
+  purgeDone(); Rev.renderInbox();
+  const fin = finishedGroups(), finToday = fin.filter(x => x.how !== 'pass' && new Date(x.doneAt).toDateString() === new Date().toDateString()).length;
+  if (!gs.length) {
+    box.innerHTML = fin.length && finToday ? `<div class="big-done">FINALLY! You're finished.<br>Go live life away from all this now.<br>Thank you. 🎉</div>`
+      : `<div class="card"><h3>Nothing to film right now</h3><p class="dim">New auditions land here on their own when your casting emails arrive. Tap ↻ to check now.</p></div>`;
+  } else if (!g) {
+    const allDone = false;
+    box.innerHTML = allDone
+      ? `<div class="big-done">FINALLY! You're finished.<br>Go live life away from all this now.<br>Thank you. 🎉</div>`
+      : `<div class="card"><h3>Everything's filmed 🎬</h3><p>${finals.length ? 'Phone tapes are waiting in <b>Review &amp; submit</b>. ' : ''}${gs.some(x => x.status === 'filmed') ? 'Camera tapes: use <b>Edit a raw video</b> (menu) with the file from your camera — it trims and lines them up for you to approve.' : ''}</p></div>`;
+  } else {
+    const cur = g.units.find(u => u.status === 'todo') || g.units[0];
+    const p = parseScript(cur.sides || ''); if (!cur.me || !p.chars.some(c => c.key === cur.me)) { cur.me = resolveMe(cur, p); saveAll(); }
+    // every piece needs its character before we roll
+    const needWho = g.units.filter(u => u.status === 'todo' && !u.isSlate).find(u => { const pp = parseScript(u.sides || ''); if (!pp.chars.length) return false; if (!u.me || !pp.chars.some(c => c.key === u.me)) { u.me = resolveMe(u, pp); saveAll(); } return !u.me; });
+    const d = dueInfo(g.due), n = gs.indexOf(g) + 1, mins = g.units.filter(u => u.status === 'todo').reduce((s, u) => s + (u.minutes || 0), 0);
+    const c = document.createElement('div'); c.className = 'card next';
+    c.innerHTML = `<div class="ghd"><div class="kicker">NEXT UP · ${n} OF ${gs.length}</div><div class="qctl"><button data-mv="-1" aria-label="Move up">↑</button><button data-mv="1" aria-label="Move down">↓</button></div></div>
+      <h3>${esc(g.title)}</h3>
+      <span class="pill ${d.cls}">${esc(d.txt)}</span>${cur.platform ? `<span class="pill">${esc(cur.platform)}</span>` : ''}${mins ? `<span class="pill">⏱ about ${mins} min</span>` : ''}
+      ${g.units.length > 1 ? partsHtml(g, cur) : ''}${planHtml(g)}${g.status === 'partial' ? `<p class="ok-msg small">Only what's missing gets filmed: <b>${esc(leftToDo(g))}</b>. Everything else is kept and drops back into the edit.</p>` : ''}
+      ${cur.audio ? '' : req('👕', 'Wardrobe', cur.wardrobe || 'Not specified — solid, simple top that suits the role; no logos or busy patterns', true)}
+      ${cur.audio ? '' : req('💇', 'Look', cur.look)}
+      ${cur.audio ? req('🎙', 'Mic', 'Airplane mode on. Phone propped 6–8 inches from your mouth, a little off to the side (no popping). Soft room or closet. Don’t touch the phone while it records.', true) : req('🎥', 'Camera', [cur.framing, cur.camera].filter(Boolean).join(' · '))}
+      ${req('🎬', 'Direction', cur.isSlate ? '' : (cur.direction || cur.character))}${!cur.isSlate && cur.takeNotes && cur.takeNotes.length ? req('🔁', 'Each take', cur.takeNotes.map((x, i) => 'Take ' + (i + 1) + ': ' + x).join('\n')) : ''}
+      ${g.units.some(u => u.isSlate || u.slate !== 'none') ? `<div class="req"><span class="ic">🪧</span><div><b>Slate${(() => { const su = g.units.find(u => u.isSlate) || g.units.find(u => u.slate !== 'none'); return ' · ' + (su.slate === 'tail' ? 'at the END' : 'FIRST') + ' · ' + esc(slateLook(su)); })()}</b><span class="v">${esc((g.units.find(u => u.isSlate) || g.units.find(u => u.slate !== 'none')).slateText)}</span></div></div>` : '<div class="req"><span class="ic">🪧</span><div><b>Slate</b><span class="v">❌ <b>No slate for this one</b></span></div></div>'}
+      ${cur.needsSides && !cur.sides && !cur.isSlate && !cur.audio ? '<div id="sidesNeed"></div>' : ''}<div id="whoBox"></div>
+      ${g.units.some(u => u.audio) ? '<div class="small dim" style="margin:8px 0 0">🎙 Records sound only, on the phone. The finished file is an MP3.</div>' : Rev.profile().camera !== 'pocket-ready' ? '' : `<div class="seg2"><button data-m="pocket" aria-pressed="${opts.mode === 'pocket'}">🎥 Pocket 3</button><button data-m="phone" aria-pressed="${opts.mode === 'phone'}">📱 Phone camera</button></div>`}
+      <button class="go" id="goBtn">${g.status === 'partial' ? 'PICK UP WHERE I LEFT OFF' : "LET'S DO IT"}</button>
+      <div class="row" style="margin-top:10px;justify-content:space-between;align-items:center"><button class="ghost small" id="rehBtn">Rehearse first</button>${voicePill()}<button class="ghost small" id="skipBtn">Skip for now ›</button></div>
+      <div class="row" style="margin-top:4px;justify-content:center"><button class="ghost small" id="elseBtn">✓ Already sent it another way — clear it</button></div>`;
+    box.append(c); Rev.sidesNeed(cur, c.querySelector('#sidesNeed'));
+    c.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { opts.mode = b.dataset.m; saveAll(); renderToday(); });
+    c.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => moveGroup(g, +b.dataset.mv));
+    if (needWho) {
+      const pp = parseScript(needWho.sides || ''), w = c.querySelector('#whoBox');
+      w.innerHTML = `<p class="small" style="color:var(--me)">${esc(needWho.partLabel || 'This scene')}: I couldn't tell which part is yours — tap it once:</p><div class="chips"></div>`;
+      pp.chars.forEach(ch => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = ch.name; b.onclick = () => { needWho.me = ch.key; saveAll(); renderToday(); }; w.querySelector('.chips').append(b); });
+      $('goBtn').disabled = true;
+    }
+    $('goBtn').onclick = () => startSession(g, g.units.some(u => u.audio) ? 'phone' : opts.mode);
+    $('elseBtn').onclick = () => { if (!confirm('Clear “' + g.title + '”? It moves to Recently finished for 48 h. Nothing is sent to anyone.')) return; markDone(g.units, 'cleared'); saveAll(); renderToday(); };
+    if (Reader.state === 'ready') g.units.forEach(prefetchUnit);
+    $('rehBtn').onclick = () => startSession(g, 'rehearse');
+    $('skipBtn').onclick = () => { skipped.add(g.key); if (nowKey === g.key) { nowKey = ''; store.set('st3.now', ''); } saveSkip(); renderToday(); };
+  }
+  const doneN = finToday;
+  if (doneN && g) box.insertAdjacentHTML('afterbegin', `<p class="small" style="color:var(--acc);margin:10px 2px 0">✓ ${doneN} audition${doneN === 1 ? '' : 's'} submitted today</p>`);
+  renderPhotos(); renderDone(fin);
+  const rest = gs.filter(x => x !== g && x.status !== 'approved'); $('rest').textContent = ''; $('restH').hidden = !rest.length;
+  rest.forEach(x => {
+    const d = dueInfo(x.due), st = { filmed: '<span class="pill ok">Filmed on Pocket 3 — finish on Mac</span>', shot: '<span class="pill ok">Filmed — finishing the edit</span>', taped: '<span class="pill ok">Ready to review</span>', approved: '<span class="pill ok">Submitted ✓</span>', partial: '<span class="pill due">Started — pick up any time</span>' }[x.status] || '';
+    const c = document.createElement('div'); c.className = 'card';
+    const h = x.units.find(u => u.status === 'todo') || x.units[0];
+    c.innerHTML = `<div class="ghd"><h3 class="grow">${esc(x.title)}</h3><div class="qctl"><button data-mv="-1" aria-label="Move up">↑</button><button data-mv="1" aria-label="Move down">↓</button></div></div>${st}<span class="pill ${openG(x) ? d.cls : ''}">${esc(d.txt)}</span>${skipped.has(x.key) && openG(x) ? '<span class="pill">Skipped for now</span>' : ''}
+      ${x.units.length > 1 ? partsHtml(x) : ''}${openG(x) ? `<p class="small dim">${esc(planLines(x).filter(l => !/^🎙/.test(l)).join('  '))}</p>` : ''}${openG(x) && h.wardrobe && !h.audio ? `<p class="small dim">👕 ${esc(h.wardrobe)}</p>` : ''}${openG(x) && h.audio ? '<p class="small dim">🎙 Audio only</p>' : ''}
+      ${openG(x) ? '<div class="row" style="justify-content:space-between"><button class="ghost small" data-now>▶ Do this one now</button><button class="ghost small" data-sent>✓ Sent it another way</button><button class="ghost small" data-pass>Not doing this one</button></div>' : '<button class="ghost small" data-sent>✓ Already submitted — clear it</button>'}`;
+    c.querySelectorAll('[data-mv]').forEach(b => b.onclick = e => { e.stopPropagation(); moveGroup(x, +b.dataset.mv); });
+    const pass = c.querySelector('[data-pass]');
+    if (pass) pass.onclick = e => { e.stopPropagation(); if (!confirm('Take “' + x.title + '” off your list? (Nothing is sent to anyone. It stays under Recently finished for 48 h.)')) return; markDone(x.units, 'pass'); saveAll(); renderToday(); };
+    const sent = c.querySelector('[data-sent]');
+    if (sent) sent.onclick = e => { e.stopPropagation(); markDone(x.units, 'cleared'); saveAll(); renderToday(); };
+    const now = c.querySelector('[data-now]');
+    if (now) now.onclick = e => { e.stopPropagation(); nowKey = x.key; store.set('st3.now', nowKey); skipped.delete(x.key); saveSkip(); renderToday(); window.scrollTo(0, 0); };
+    if (x.status === 'taped' || x.status === 'shot') { c.style.cursor = 'pointer'; c.onclick = () => openReview(); }
+    $('rest').append(c);
+  });
+}
+$('reviewBanner').onclick = () => openReview();
+// Photo-only requests (digitals + a form, no tape): their own card, with the links, and a Done button
+function renderPhotos() {
+  const box = $('photoBox'); box.textContent = '';
+  auds.filter(a => a.task && !isDone(a)).forEach(a => {
+    const d = dueInfo(a.due), c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = `<div class="kicker">📸 PHOTOS + FORM — NO TAPE</div><h3>${esc(a.groupTitle || a.project || 'Photo request')}</h3>${a.due ? `<span class="pill ${d.cls}">${esc(d.txt)}</span>` : ''}${a.shoot ? `<p class="small dim">📅 ${esc(a.shoot)}</p>` : ''}
+      ${req('🖼', 'Send', a.photoNote || 'Current digitals')}${a.rateInfo ? req('💵', 'Rate', a.rateInfo) : ''}${a.direction ? req('📝', 'Notes', a.direction) : ''}
+      <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">${a.uploadUrl ? `<a class="btn ghost small" href="${esc(a.uploadUrl)}" target="_blank" rel="noopener">⬆ Upload photos</a>` : ''}${a.formUrl ? `<a class="btn ghost small" href="${esc(a.formUrl)}" target="_blank" rel="noopener">📝 Fill the form</a>` : ''}<button class="ghost small" data-pdone>✓ Done — clear it</button><button class="ghost small" data-ppass>Not doing this one</button></div>`;
+    c.querySelector('[data-pdone]').onclick = () => { markDone([a], 'submitted'); saveAll(); renderToday(); };
+    c.querySelector('[data-ppass]').onclick = () => { markDone([a], 'pass'); saveAll(); renderToday(); };
+    box.append(c);
+  });
+}
+// Recently finished: everything you submitted, cleared or passed on in the last 48 h — watch it, reopen it to fix, or redo it
+let doneOpen = false;
+function renderDone(fin) {
+  const box = $('doneBox'); box.textContent = ''; if (!fin.length) return;
+  const head = document.createElement('button'); head.className = 'ghost doneHead';
+  head.innerHTML = `${doneOpen ? '▾' : '▸'} ✓ Recently finished (${fin.length}) <span class="small dim">— kept 48 h so you can fix anything</span>`;
+  head.onclick = () => { doneOpen = !doneOpen; renderDone(finishedGroups()); }; box.append(head);
+  if (!doneOpen) return;
+  fin.forEach(g => {
+    const left = Math.max(1, Math.round((KEEP_DONE - (Date.now() - g.doneAt)) / 3600e3)), fid = (g.units.find(u => u.finalId) || {}).finalId, tape = !g.units[0].task;
+    const lab = { pass: 'Passed on', cleared: 'Cleared', submitted: g.units[0].task ? 'Sent' : 'Submitted' }[g.how] || 'Finished';
+    const c = document.createElement('div'); c.className = 'card donecard';
+    c.innerHTML = `<h3>${esc(g.title)}</h3><span class="pill ok">${lab} ${agoTxt(g.doneAt)}</span><span class="pill">clears itself in ${left} h</span>
+      <div class="row" style="margin-top:8px">${fid ? '<button class="ghost small" data-watch>▶ Watch</button>' : ''}<button class="ghost small" data-fix>🛠 Reopen to fix</button>${tape ? '<button class="ghost small" data-redo>↩ Film it again</button>' : ''}<button class="ghost small" data-clear>🗑 Clear now</button></div>`;
+    const w = c.querySelector('[data-watch]');
+    if (w) w.onclick = async () => { const r = await getVid(fid).catch(() => null); if (!r || !r.blob) return alert('That edit isn’t on this phone any more.'); $('playerV').src = URL.createObjectURL(r.blob); $('player').hidden = false; $('playerV').play().catch(() => {}); };
+    c.querySelector('[data-fix]').onclick = () => {                 // back to where it was: the edit in Review (✕ reshoot, ⇄, ✨ all work), or the queue
+      g.units.forEach(u => { u.status = u.task ? 'todo' : u.finalId ? 'taped' : (u.kept && u.kept.length ? 'shot' : 'todo'); delete u.doneAt; delete u.doneHow; });
+      saveAll(); if (g.units.some(u => u.status === 'taped' || u.status === 'shot')) openReview(); else renderToday();
+    };
+    const rd = c.querySelector('[data-redo]');
+    if (rd) rd.onclick = () => { if (!confirm('Put “' + g.title + '” back at the top of your queue to film from scratch? (The old tape stays in 🎞 My tapes.)')) return;
+      g.units.forEach(u => { u.status = 'todo'; u.kept = []; u.finalId = null; delete u.doneAt; delete u.doneHow; delete u.mixSig; delete u.autoNote; }); nowKey = g.key; store.set('st3.now', nowKey); saveAll(); renderToday(); window.scrollTo(0, 0); };
+    c.querySelector('[data-clear]').onclick = () => { const ids = new Set(g.units.map(u => u.id)); auds = auds.filter(a => !ids.has(a.id)); saveAll(); renderToday(); };
+    box.append(c);
+  });
+  if (fin.length > 1) { const all = document.createElement('button'); all.className = 'ghost small'; all.textContent = '🗑 Clear all finished'; all.onclick = () => { if (!confirm('Clear all ' + fin.length + ' finished auditions now? (Tapes stay in 🎞 My tapes.)')) return; auds = auds.filter(a => !isDone(a)); saveAll(); renderToday(); }; box.append(all); }
+}
+$('playerX').onclick = () => { const v = $('playerV'); v.pause(); URL.revokeObjectURL(v.src); v.removeAttribute('src'); $('player').hidden = true; };
+$('menuBtn').onclick = () => { ['oCam', 'oRes', 'oPause', 'oRate', 'oFont', 'oClean'].forEach(id => { const k = id.slice(1).toLowerCase(); $(id).value = opts[k]; $(id).onchange = () => { opts[k] = $(id).value; saveAll(); }; }); $('revMenu').innerHTML = Rev.menuHtml(); Rev.wireMenu(); $('menu').hidden = false; voiceTick(); };
+$('menuClose').onclick = () => $('menu').hidden = true;
+$('menu').onclick = e => { if (e.target.id === 'menu') $('menu').hidden = true; };
+$('mReview').onclick = () => openReview();
+$('mTapes').onclick = () => openTapes();
+$('tapesBack').onclick = () => { renderToday(); show('today'); };
+$('mAdd').onclick = () => openEdit();
+$('mRaw').onclick = () => show('raw');
+$('mClear').onclick = () => { if (confirm('Clear everything from today\'s queue?')) { auds.forEach(a => a.status = 'gone'); auds = []; saveAll(); renderToday(); show('today'); } };
+
+/* ---------- add by hand ---------- */
+function openEdit() { $('editMsg').hidden = true; if (!$('fSlateText').value) $('fSlateText').value = Rev.slateDefault(); show('edit'); }
+$('editBack').onclick = () => { renderToday(); show('today'); };
+$('delBtn').hidden = true;
+$('sidesBtn').onclick = () => $('sidesFile').click();
+$('sidesFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { $('fSides').value = await readFile(f); } catch (err) { $('editMsg').hidden = false; $('editMsg').textContent = err.message; } };
+$('saveBtn').onclick = () => {
+  const v = id => $(id).value.trim();
+  takeIn([{ project: v('fProject'), role: v('fRole'), due: v('fDue'), wardrobe: v('fWardrobe'), look: v('fLook'), framing: v('fFraming'), takes: v('fTakes'), slate: v('fSlate'), slateText: v('fSlateText'), maxMB: v('fMax'), direction: v('fDirection'), uploadUrl: v('fUpload'), sides: v('fSides'), order: -1 }]);
+  renderToday(); show('today');
+};
+
+/* ---------- voices (from Scene Partner) ---------- */
+const synth = window.speechSynthesis;
+const GOOD = /\b(ava|zoe|evan|nathan|allison|susan|tom|joelle|noelle|aaron|nicky|aria|jenny|guy)\b/i;
+const NICE = /\b(ava|zoe|evan|samantha|allison|susan|tom|nathan|nicky|aaron|daniel|karen|moira|serena|kate|oliver|jamie|matilda|lee|tessa|rishi|stephanie|arthur|martha|aria|jenny|guy|david|zira|mark)\b/i;
+const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|wobble|jester|organ|superstar|trinoids|whisper|zarvox|good news|fred|junior|ralph|kathy|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|eloquence/i;
+let VOICES = [];
+function refreshVoices() {
+  if (!synth) return;
+  const score = v => (/premium/i.test(v.name) ? 40 : 0) + (/enhanced|natural/i.test(v.name) ? 25 : 0) + (/siri/i.test(v.name) ? 15 : 0) + (/samantha/i.test(v.name) ? 30 : GOOD.test(v.name) ? 20 : NICE.test(v.name) ? 4 : 0) + (v.lang.replace('_', '-') === 'en-US' ? 3 : 0) + (v.localService ? 100 : 0) - (NOVELTY.test(v.name) ? 60 : 0);
+  VOICES = synth.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => score(b) - score(a));
+}
+if (synth) { refreshVoices(); synth.onvoiceschanged = refreshVoices; }
+const roles = () => P.chars.filter(c => c.key !== A.me).map(c => ({ key: c.key, name: c.name })).concat([{ key: '~narrator', name: 'Stage directions' }]);
+function voiceFor(key) {
+  const want = (A.voices || {})[key]; if (want === '~default') return null; let v = VOICES.find(v => v.name === want);
+  if (!v && VOICES.length) { const fine = VOICES.filter(v => v.localService && !NOVELTY.test(v.name) && /premium|enhanced|natural|siri|samantha/i.test(v.name) || GOOD.test(v.name) && !NOVELTY.test(v.name)).slice(0, 6); const pool = fine.length ? fine : VOICES.slice(0, 1); v = pool[Math.max(0, roles().findIndex(r => r.key === key)) % pool.length] || pool[0]; }
+  return v || null;
+}
+let sayTok = 0;
+function saySynth(text, role) {
+  const tok = ++sayTok;
+  return new Promise(done => {
+    if (!synth || !text) return done();
+    const parts = text.match(/[^.!?…]+[.!?…]+["”’')]*\s*|[^.!?…]+$/g) || [text]; const chunks = [];
+    parts.forEach(p => { const l = chunks[chunks.length - 1]; if (l && (l + p).length < 180) chunks[chunks.length - 1] = l + p; else chunks.push(p); });
+    const v = voiceFor(role), rate = parseFloat(opts.rate); let i = 0;
+    const next = () => {
+      if (tok !== sayTok || i >= chunks.length) return done();
+      const u = new SpeechSynthesisUtterance(chunks[i++].trim()); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US'; u.rate = rate;
+      let fin = false; const end = () => { if (fin) return; fin = true; clearTimeout(w); next(); };
+      const w = setTimeout(end, 5000 + u.text.length * 130 / rate);
+      u.onend = end; u.onerror = end; window._keepU = u; synth.speak(u);
+    };
+    next();
+  });
+}
+function hushSynth() { sayTok++; if (synth) synth.cancel(); }
+
+
+/* ================= the reader: other characters' lines, spoken on the phone ================= */
+// iPhone's built-in voice goes silent (and mutes the mic) while the app is listening, so lines are made on-device
+// (KittenTTS) and played through the same audio channel as the mic. Each line is made once and kept on the phone.
+const RDB = new Promise(ok => { const r = indexedDB.open('selftape-reader', 1); r.onupgradeneeded = () => r.result.createObjectStore('lines'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
+async function rget(k) { const db = await RDB; if (!db) return null; return new Promise(ok => { try { const q = db.transaction('lines').objectStore('lines').get(k); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch (e) { ok(null); } }); }
+async function rput(k, v) { const db = await RDB; if (!db) return; try { db.transaction('lines', 'readwrite').objectStore('lines').put(v, k); } catch (e) {} }
+const Reader = {
+  state: 'off', err: '', w: null, mem: new Map(), wait: new Map(), asked: new Set(),
+  load() {
+    if (this.w) return;
+    if (!window.Worker || !window.WebAssembly) { this.state = 'error'; return; }
+    this.state = 'loading';
+    try { this.w = new Worker('asr/reader-worker.js'); } catch (e) { this.state = 'error'; this.err = e.message; return; }
+    this.w.onmessage = e => {
+      const m = e.data;
+      if (m.type === 'ready') { this.state = 'ready'; voiceTick(); prefetchAll(); setTimeout(() => Editor.warm(), 4000); }
+      else if (m.type === 'error') { this.state = 'error'; this.err = m.msg; voiceTick(); this.wait.forEach(fs => fs.forEach(f => f(null))); this.wait.clear(); }
+      else if (m.type === 'audio' || m.type === 'fail') {
+        const a = m.type === 'audio' ? { samples: m.samples, rate: m.rate } : null;
+        if (a) { this.mem.set(m.key, a); rput(m.key, a); }
+        (this.wait.get(m.key) || []).forEach(f => f(a)); this.wait.delete(m.key);
+      }
+    };
+    this.w.onerror = e => { this.state = 'error'; this.err = (e && e.message) || 'worker failed'; voiceTick(); };
+    this.w.postMessage({ type: 'init' });
+  },
+  key: (text, sid, speed) => sid + '|' + speed + '|' + text,
+  async get(text, sid, speed, urgent) {
+    const k = this.key(text, sid, speed);
+    if (this.mem.has(k)) return this.mem.get(k);
+    const db = await rget(k); if (db) { this.mem.set(k, db); return db; }
+    if (this.state === 'error' || !this.w) return null;
+    return new Promise(ok => {
+      if (!this.wait.has(k)) this.wait.set(k, []); this.wait.get(k).push(ok);
+      if (urgent || !this.asked.has(k)) { this.asked.add(k); this.w.postMessage({ type: 'say', key: k, text, sid, speed, urgent: !!urgent }); }
+    });
+  },
+  prefetch(text, sid, speed) { const k = this.key(text, sid, speed); if (this.mem.has(k) || this.asked.has(k)) return; rget(k).then(db => { if (db) this.mem.set(k, db); else this.get(text, sid, speed, false); }); }
+};
+// a voice per character: women's parts get the female voices, men's the male ones, each character keeps theirs
+const FEM = /\b(wife|mom|mother|mommy|mama|girl|woman|women|lady|sister|aunt|grandma|grandmother|granny|daughter|queen|princess|bride|girlfriend|waitress|actress|mrs|ms|miss|nurse|madam|ma'am|she|her|female|gal|niece|stepmom|fiancee)\b/i;
+const MALE = /\b(husband|dad|father|daddy|papa|boy|man|men|guy|brother|uncle|grandpa|grandfather|son|king|prince|groom|boyfriend|waiter|mr|sir|boss|cop|bodyguard|male|dude|nephew|stepdad|fiance|paulie|bro)\b/i;
+const FNAMES = /^(mary|patricia|jennifer|linda|elizabeth|barbara|susan|jessica|sarah|karen|lisa|nancy|betty|sandra|margaret|ashley|kimberly|emily|donna|michelle|carol|amanda|melissa|deborah|stephanie|dorothy|rebecca|sharon|laura|cynthia|amy|kathleen|angela|shirley|brenda|emma|anna|pamela|nicole|samantha|katherine|christine|helen|debra|rachel|carolyn|janet|maria|catherine|heather|diane|olivia|julie|joyce|victoria|ruth|virginia|lauren|kelly|christina|joan|evelyn|judith|andrea|hannah|megan|cheryl|jacqueline|martha|madison|teresa|gloria|sara|janice|ann|kathryn|abigail|sophia|frances|jean|alice|judy|isabella|julia|grace|amber|denise|danielle|marilyn|beverly|charlotte|natalie|theresa|diana|brittany|doris|kayla|alexis|lori|marie|dalia|ava|mia|zoe|chloe|lily|ella|harper|aria|riley|nora|layla|zoey|penelope|luna|camila|hazel|ellie|violet|stella|aurora|lucy|maya|tahlia|allyson|allison|heidi|kim|jenny|beth|becky|meg|kate|katie|liz|tina|gina|rosa|sofia|sophie|claire|jane|jill|june|flo|wendy|paula|rita|vera|ivy|eve|iris|nina|lena|dana|erin|tara|jade|amelia|eleanor|ruby|alyssa|jasmine|valerie|holly|tiffany|vanessa|veronica|monica|erica|leslie|crystal|tracy|stacy|carmen|bonnie|peggy|connie|sheila|irene|elaine|joanne|lois|edith|esther|naomi)$/i;
+function genderOf(name) { const n = String(name || ''); if (FEM.test(n)) return 'f'; if (MALE.test(n)) return 'm'; const first = n.trim().split(/\s+/)[0]; if (FNAMES.test(first)) return 'f'; return '?'; }
+function readerSid(u, p, key) {
+  if (key === '~narrator') return 6;
+  const others = p.chars.filter(c => c.key !== u.me), F = [1, 5, 3, 7], Mv = [0, 4, 2, 6]; let fi = 0, mi = 0, alt = 0; const map = {};
+  others.forEach(c => { let g = genderOf(c.name); if (g === '?') g = alt++ % 2 ? 'f' : 'm'; map[c.key] = g === 'f' ? F[fi++ % F.length] : Mv[mi++ % Mv.length]; });
+  return map[key] != null ? map[key] : 0;
+}
+const readerSpeed = () => +opts.rate || 1;
+function prefetchUnit(u) {
+  if (Reader.state !== 'ready' || u.isSlate || !u.sides) return;
+  const p = parseScript(u.sides || ''); if (!u.me) return;
+  p.items.forEach(it => { if (it.t === 'd' && it.who !== u.me) { const s = sayable(it.text); if (s) Reader.prefetch(s, readerSid(u, p, it.who), readerSpeed()); } });
+}
+function prefetchAll() { try { const gs = groups(), first = nextGroup(gs); (first ? [first] : []).concat(gs.filter(g => g !== first && openG(g))).forEach(g => g.units.forEach(prefetchUnit)); } catch (e) {} }
+let rTok = 0, rSrc = null;
+async function say(text, role) {
+  const tok = ++rTok; if (!text) return;
+  if (!stream && (Reader.state !== 'ready')) return saySynth(text, role);        // nothing listening: the phone's own voice is fine
+  const u = A, p = P, sid = readerSid(u, p, role), sp = readerSpeed();
+  let a = Reader.mem.get(Reader.key(text, sid, sp));
+  if (!a) { if (run) hint('(reader…)'); a = await Reader.get(text, sid, sp, true); if (run) hint(''); }
+  if (tok !== rTok) return;
+  if (!a) { const ms = Math.min(9000, 700 + words(text).length * 330); const t0 = Date.now(); while (tok === rTok && Date.now() - t0 < ms) await sleep(100); return; }   // can't speak: give the line its time
+  const ctx = audioCtx(), b = ctx.createBuffer(1, a.samples.length, a.rate); b.copyToChannel(a.samples, 0);
+  const src = ctx.createBufferSource(), g = ctx.createGain(), comp = ctx.createDynamicsCompressor();
+  src.buffer = b; g.gain.value = 2.2; comp.threshold.value = -14; comp.ratio.value = 6;
+  src.connect(g); g.connect(comp); comp.connect(ctx.destination); rSrc = src;
+  await new Promise(ok => { src.onended = ok; try { src.start(); } catch (e) { ok(); } setTimeout(ok, b.duration * 1000 + 600); });
+  if (rSrc === src) rSrc = null;
+}
+function hush() { rTok++; if (rSrc) { try { rSrc.stop(); } catch (e) {} rSrc = null; } if (!stream) hushSynth(); }
+
+
+/* ================= on-device voice (works in the home-screen app; nothing leaves the phone) ================= */
+// iPhone's built-in speech recognition is switched off for home-screen apps, so the app carries its own small
+// recognizer (sherpa-onnx + Kroko English). First launch downloads it once (~85 MB); after that it's instant and offline.
+const Voice = {
+  // Listen back to part of a recorded take: resolves to [{w, t}] (word, seconds from the start of the clip)
+  scan(pcm, offset) {
+    if (this.state !== 'ready' || !this.w) return Promise.resolve(null);
+    this.scans = this.scans || new Map(); const id = 's' + Date.now() + Math.random();
+    return new Promise(ok => { const to = setTimeout(() => { this.scans.delete(id); ok(null); }, 60000); this.scans.set(id, m => { clearTimeout(to); ok(m.err ? null : m.words); }); this.w.postMessage({ type: 'scan', id, pcm, offset }, [pcm.buffer]); });
+  },
+  state: 'off', pct: 0, err: '', w: null, segs: [], partial: '', subs: new Set(), node: null, sink: null,
+  load() {
+    if (this.w) return;
+    if (!window.Worker || !window.WebAssembly) { this.state = 'error'; this.err = 'not supported'; return; }
+    this.state = 'loading';
+    try { this.w = new Worker('asr/asr-worker.js'); } catch (e) { this.state = 'error'; this.err = e.message; return; }
+    this.w.onmessage = e => {
+      const m = e.data;
+      if (m.type === 'progress') { this.pct = m.pct; voiceTick(); }
+      else if (m.type === 'ready') { this.state = 'ready'; voiceTick(); Reader.load(); }
+      else if (m.type === 'error') { this.state = 'error'; this.err = m.msg; voiceTick(); Reader.load(); }
+      else if (m.type === 'scanned') { const f = this.scans && this.scans.get(m.id); if (f) { this.scans.delete(m.id); f(m); } }
+      else if (m.type === 'partial') { this.partial = m.text; this.emit(); }
+      else if (m.type === 'final') { this.segs.push(m.text); this.partial = ''; this.emit(); }
+    };
+    this.w.onerror = e => { this.state = 'error'; this.err = (e && e.message) || 'worker failed'; voiceTick(); };
+    this.w.postMessage({ type: 'init' });
+  },
+  attach(ctx, src) {
+    if (!this.w) return; this.detach();
+    const n = ctx.createScriptProcessor(4096, 1, 1);
+    // Automatic gain for the listener only (your tape's audio is untouched): iPhone's raw mic is very quiet, so a
+    // normal speaking voice can arrive at 1/20th of what the recognizer expects. Lift it to a steady level.
+    const env = []; let gain = 8;
+    n.onaudioprocess = e => {
+      const d = new Float32Array(e.inputBuffer.getChannelData(0));
+      let q = 0; for (let i = 0; i < d.length; i++) q += d[i] * d[i]; env.push(Math.sqrt(q / d.length)); if (env.length > 120) env.shift();
+      const loud = env.slice().sort((a, b) => a - b)[Math.floor(env.length * 0.9)] || 0.01;
+      const want = Math.max(1, Math.min(30, 0.06 / Math.max(loud, 0.002))); gain += (want - gain) * 0.08;
+      for (let i = 0; i < d.length; i++) d[i] = Math.max(-1, Math.min(1, d[i] * gain));
+      this.w.postMessage({ type: 'audio', data: d, rate: ctx.sampleRate }, [d.buffer]);
+      e.outputBuffer.getChannelData(0).fill(0);
+    };
+    const g = ctx.createGain(), hp = ctx.createBiquadFilter(); g.gain.value = 0; hp.type = 'highpass'; hp.frequency.value = 90;
+    src.connect(hp); hp.connect(n); n.connect(g); g.connect(ctx.destination);
+    this.node = n; this.sink = g;
+  },
+  detach() { if (this.node) { try { this.node.onaudioprocess = null; this.node.disconnect(); this.sink.disconnect(); } catch (e) {} this.node = null; } },
+  emit() { this.subs.forEach(s => s._emit()); }
+};
+function voiceTick() {
+  const el = $('vp'); if (el) el.outerHTML = voicePill();
+  const m = $('mVoice'); if (m) m.textContent = (Reader.state === 'ready' ? '🗣 Reader voices: ready. ' : Reader.state === 'loading' ? '🗣 Reader voices: setting up… ' : Reader.state === 'error' ? '🗣 Reader voices unavailable (' + Reader.err + '). ' : '') + (Voice.state === 'ready' ? '🎙 Voice commands: ready (on-device)' : Voice.state === 'loading' ? `🎙 Voice commands: setting up… ${Voice.pct}% (one-time download)` : Voice.state === 'error' ? '🎙 Voice commands unavailable (' + Voice.err + ') — the on-screen buttons do everything.' : '');
+}
+// Same shape as the browser's SpeechRecognition, so the line-following and keeper logic run unchanged.
+class LocalSR {
+  constructor() { this.continuous = true; this.interimResults = true; this.lang = 'en-US'; this.onresult = null; this.onend = null; this.onerror = null; this._on = false; }
+  start() {
+    if (Voice.state !== 'ready') { setTimeout(() => { this.onerror && this.onerror({ error: 'service-not-allowed' }); }, 0); return; }
+    this._base = Voice.segs.length; this._pre = this.keepPre ? '' : Voice.partial; this._on = true; Voice.subs.add(this);   // ignore words said before this started
+  }
+  _emit() {
+    if (!this._on) return;
+    const segs = Voice.segs.slice(this._base); let part = Voice.partial, pre = this._pre;
+    const cut = t => pre && t.startsWith(pre) ? t.slice(pre.length) : t;
+    if (pre) { if (segs.length) { segs[0] = cut(segs[0]); } else part = cut(part); }
+    const arr = segs.concat(part ? [part] : []).map(t => [{ transcript: t }]);
+    if (arr.length) this.onresult && this.onresult({ results: arr });
+  }
+  abort() { this._stop(); } stop() { this._stop(); }
+  _stop() { if (!this._on) return; this._on = false; Voice.subs.delete(this); }
+}
+const SR = LocalSR;
+const canListen = () => Voice.state === 'ready';
+
+/* ================= taping ================= */
+let stream = null, recorder = null, chunks = [], recStart = 0, recording = false, run = null;
+let ac = null, analyser = null, levelBuf = null, floorLvl = 0.0002, toneAn = null, toneBuf = null;
+function audioCtx() { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; }
+function level() { if (!analyser) return 0; analyser.getFloatTimeDomainData(levelBuf); let s = 0; for (let i = 0; i < levelBuf.length; i++) s += levelBuf[i] * levelBuf[i]; return Math.sqrt(s / levelBuf.length); }
+function pickMime() { const c = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4D0028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']; return c.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || ''; }
+async function openMedia(withCam) {
+  if (stream && (!withCam || stream.getVideoTracks().length)) return;
+  closeMedia();
+  const hi = opts.res === '1080', land = innerWidth >= innerHeight;
+  // When the phone only LISTENS (Pocket 3, rehearsal), let iPhone clean up the mic: it cuts background noise and the
+  // reader's own voice, so it hears you far better. When the phone RECORDS the tape, the raw mic keeps the reader on tape.
+  const clean = opts.clean === 'on';      // raw mic by default: it's what works in every mode
+  const audio = clean ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true } : { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+  const video = withCam ? { facingMode: opts.cam, width: { ideal: land ? (hi ? 1920 : 1280) : (hi ? 1080 : 720) }, height: { ideal: land ? (hi ? 1080 : 720) : (hi ? 1920 : 1280) }, frameRate: { ideal: 30 } } : false;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio, video }); }
+  catch (e) { stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withCam ? { facingMode: opts.cam } : false }); }
+  const ctx = audioCtx(), src = ctx.createMediaStreamSource(stream);
+  // the "are you talking?" meter only listens to the voice band, so traffic rumble and tool whine count far less
+  const hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 180; lp.type = 'lowpass'; lp.frequency.value = 3400;
+  analyser = ctx.createAnalyser(); analyser.fftSize = 1024; levelBuf = new Float32Array(1024); src.connect(hp); hp.connect(lp); lp.connect(analyser);
+  toneAn = ctx.createAnalyser(); toneAn.fftSize = 2048; toneAn.smoothingTimeConstant = 0; toneBuf = new Float32Array(toneAn.frequencyBinCount); src.connect(toneAn);
+  Voice.attach(ctx, src);
+  startFloorTracker();
+  if (withCam) { const c = $('cam'); c.srcObject = stream; c.classList.toggle('mirror', opts.cam === 'user'); c.onloadedmetadata = c.onresize = placeCam; await c.play().catch(() => {}); placeCam(); }
+}
+// The background-noise level is re-measured all the time (not just once at the start), so a generator starting up,
+// a truck going by or a quieter room never leaves the app thinking you're still talking — or never talking.
+let floorT = null, floorHist = [];
+function startFloorTracker() {
+  clearInterval(floorT); floorHist = [];
+  floorT = setInterval(() => {
+    if (!analyser) return; floorHist.push(level()); if (floorHist.length > 60) floorHist.shift();
+    if (floorHist.length < 8) return;
+    const s = floorHist.slice().sort((a, b) => a - b), p = s[Math.floor(s.length * 0.2)];
+    floorLvl = Math.max(0.00005, p < floorLvl ? p : Math.min(p, floorLvl * 1.03));
+  }, 100);
+}
+// relative to YOUR room (iPhone's raw mic puts a speaking voice around 0.001–0.003, the room near 0.0001)
+const onLvl = () => Math.max(floorLvl * 3, 0.0006), offLvl = () => Math.max(floorLvl * 1.8, 0.0004);
+function closeMedia() { clearInterval(floorT); Voice.detach(); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; analyser = null; $('cam').srcObject = null; }
+const hint = t => $('tapeHint').textContent = t || '';
+// What you see is exactly what records: the tape screen fits the part of the screen Safari actually shows, and the
+// whole camera frame is drawn inside it (never cropped), with a thin outline marking the recorded edges.
+function fitTape() {
+  const t = $('tape'), vv = window.visualViewport;
+  if (vv) { t.style.left = vv.offsetLeft + 'px'; t.style.top = vv.offsetTop + 'px'; t.style.width = vv.width + 'px'; t.style.height = vv.height + 'px'; }
+  placeCam();
+}
+function placeCam() {
+  const c = $('cam'), t = $('tape'); if (t.hidden || !c.videoWidth) { $('camBox').style.display = 'none'; return; }
+  const framing = !$('frameUI').hidden, topH = framing ? $('frameUI').querySelector('.top').offsetHeight : 0, botH = framing ? $('frameUI').querySelector('.bot').offsetHeight : 0;
+  const W = t.clientWidth, H = t.clientHeight - topH - botH, ar = c.videoWidth / c.videoHeight;
+  let w = W, h = W / ar; if (h > H) { h = H; w = H * ar; }
+  const x = (W - w) / 2, y = topH + (H - h) / 2;
+  Object.assign(c.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  Object.assign($('frameGrid').style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', right: 'auto', bottom: 'auto' });
+  Object.assign($('camBox').style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', display: run && run.camOn ? 'block' : 'none' });
+}
+if (window.visualViewport) { visualViewport.addEventListener('resize', () => { if (!$('tape').hidden) fitTape(); }); visualViewport.addEventListener('scroll', () => { if (!$('tape').hidden) fitTape(); }); }
+addEventListener('resize', () => { if (!$('tape').hidden) setTimeout(fitTape, 60); });
+
+// What the slate needs to look like, from whatever casting wrote about the slate (only sentences that mention it)
+function slateFramingFrom(txt) {
+  const sl = String(txt || '').split(/(?<=[.!?\n])\s+/).filter(x => /slate/i.test(x)).join(' ');
+  if (/full[\s-]?(body|length)|head[\s-]?to[\s-]?toe|wide/i.test(sl)) return 'Full body';
+  if (/waist[\s-]?up|mid[\s-]?shot|medium/i.test(sl)) return 'Waist up';
+  if (/close[\s-]?up|chest[\s-]?up|shoulders?[\s-]?up|head[\s-]?and[\s-]?shoulders/i.test(sl)) return 'Close-up';
+  return '';
+}
+const normF = f => String(f || '').toLowerCase().replace(/[^a-z]/g, '');
+const slateLook = u => u.slateSteps && u.slateSteps.length > 1 ? [...new Set(u.slateSteps.map(x => x.at))].join(' → ') + ' · ' + u.slateSteps.length + ' steps' : u.slateFraming || 'Same framing as your take';
+const framesDiffer = u => !!u.slateFraming && !/same/i.test(u.slateFraming) && normF(u.slateFraming) !== normF(u.framing) && !normF(u.framing).startsWith(normF(u.slateFraming));
+function sceneSteps() {
+  const steps = [];
+  if (A.isSlate) return steps;
+  if (!P.chars.length) { steps.push({ k: 'free', text: (run && run.kind === 'scene' && takeNote()) || A.direction || A.instructions || A.character || 'Go for it.' }); return steps; }
+  P.items.forEach(it => {
+    if (it.t === 'd' && it.who === A.me) steps.push({ k: 'me', who: it.who, text: it.text });
+    else if (it.t === 'd') { if (sayable(it.text)) steps.push({ k: 'them', who: it.who, text: it.text }); }
+    else if (it.text && it.brief) steps.push({ k: 'dir', text: it.text.replace(/^\((.*)\)$/s, '$1') });
+  });
+  if (run && run.mode !== 'rehearse') while (steps.length && steps[0].k === 'dir') steps.shift();   // opening stage directions aren't read onto the tape
+  return steps;
+}
+// Clean view: physical-only auditions hide the prompter text so you can see yourself in frame (Aa toggles it, per audition)
+const isClean = () => run && run.mode !== 'rehearse' && !(run.steps[run.i] && run.steps[run.i].multi) && (A.clean != null ? A.clean : !P.chars.length);
+function applyClean() { const c = !!isClean(); $('tape').classList.toggle('clean', c); $('tClean').classList.toggle('on', !c); }
+$('tClean').onclick = () => { if (!run || !A) return; A.clean = !isClean(); saveAll(); applyClean(); };
+function drawStep() {
+  applyClean();
+  const s = run.steps[run.i], nx = run.steps[run.i + 1];
+  document.documentElement.style.setProperty('--pfs', opts.font + 'px');
+  if (!s) { $('pWho').textContent = ''; $('pText').textContent = ''; $('pNext').textContent = ''; $('pNote').textContent = ''; return; }
+  const me = ['me', 'slate', 'free'].includes(s.k), part = A.partLabel && run.units.length > 1 ? A.partLabel + ' · ' : '';
+  $('pNote').textContent = s.k === 'slate' ? '' : (run.kind === 'scene' || run.mode === 'rehearse') && A.takeNotes && A.takeNotes.length ? 'Take ' + (Math.min(run.keepers.length, A.takeNotes.length - 1) + 1) + ': ' + takeNote() : '';
+  $('pWho').textContent = part + (s.k === 'slate' && s.multi ? (A.slate === 'tail' ? 'Tail slate' : 'Slate') + ' · step ' + s.n + ' of ' + s.of + ' · ' + s.at.toUpperCase() + ' MARK' : s.k === 'slate' ? (A.slate === 'tail' ? 'Tail slate' : 'Slate') + ' · ' + slateLook(A) : s.k === 'free' ? 'Your take' : s.k === 'me' ? 'You · ' + nice(s.who) : s.k === 'dir' ? 'Direction' : nice(s.who));
+  $('pWho').classList.toggle('me', me); $('pText').classList.toggle('me', me);
+  $('pText').textContent = s.k === 'dir' ? '(' + s.text + ')' : s.text; $('pText').scrollTop = 0;
+  if (s.multi) { const nx = run.steps[run.i + 1] && run.steps[run.i + 1].multi ? run.steps[run.i + 1] : null; $('pNext').textContent = nx ? (nx.at !== s.at ? 'Then: move to your ' + nx.at.toUpperCase() + ' mark' : 'Then: ' + (nx.act || nx.text).slice(0, 90)) : 'Last step — the slate ends by itself'; return; }
+  $('pNext').textContent = nx ? (nx.k === 'me' ? 'Then you: ' + nx.text.slice(0, 110) : nx.k === 'dir' ? '' : 'Then ' + nice(nx.who || '') + ': ' + nx.text.slice(0, 110))
+    : (s.k === 'slate' || s.k === 'free' ? (canListen() ? 'Say “that’s a keeper” when done — or tap ■ Stop take' : 'Tap ■ Stop take when done') : 'End of scene');
+}
+function drawTally() {
+  const t = $('tally'); t.textContent = ''; if (!run || run.mode === 'rehearse') return;
+  if (A.slate !== 'none') { const i = document.createElement('i'); i.className = 'sq' + (run.slateKept != null ? ' on' : ''); t.append(i); }
+  for (let k = 0; k < A.takes; k++) { const i = document.createElement('i'); if (run.keepers[k] != null) i.className = 'on'; t.append(i); }
+}
+function setUnit(k) {
+  run.k = k; A = run.units[k]; P = parseScript(A.sides || '');
+  if (P.chars.length && (!A.me || !P.chars.some(c => c.key === A.me))) A.me = resolveMe(A, P);
+  run.takes = []; run.keepers = []; run.slateKept = null;
+  if (run.mode === 'phone' && A.kept && A.kept.length) {          // pick up exactly where you left off
+    A.kept.forEach((kp, i) => { run.takes.push({ n: i + 1, kind: kp.kind, keep: true, vid: kp.vid, slot: kp.slot != null ? kp.slot : i }); if (kp.kind === 'slate') run.slateKept = i + 1; else run.keepers.push(i + 1); });
+  } else if (run.mode === 'phone') A.kept = [];
+  drawTally();
+}
+// What you said in this take and when (seconds into the clip), plus when you were talking. The editor uses it to
+// spot a slate and a take that got filmed in each other's slots, and to trim dead time in front of a slate.
+function snapTake(t) {
+  if (!t || !recStart) return;
+  t.tx = takeWords().slice(0, 500);
+  t.wt = tk ? tk.wt.filter(x => x.t >= recStart).map(x => ({ s: +((x.t - recStart) / 1000).toFixed(2), n: x.n })).slice(-300) : [];
+  const lv = (run && run.lv) || [], on = Math.max(floorLvl * 3.2, 0.0008), sp = []; let a = null, q = 0;
+  for (let i = 0; i < lv.length; i++) {
+    const s = (lv[i].t - recStart) / 1000;
+    if (lv[i].l >= on) { if (a == null) a = s; q = 0; }
+    else if (a != null && (q += 0.05) >= 0.4) { sp.push([+a.toFixed(2), +(s - q).toFixed(2)]); a = null; q = 0; }
+  }
+  if (a != null) sp.push([+a.toFixed(2), +(((lv[lv.length - 1] || {}).t - recStart) / 1000).toFixed(2)]);
+  t.sp = sp.slice(-200);
+}
+function persistKept() {                                            // phone: every keeper is saved the moment you call it
+  if (!run || run.mode !== 'phone') return;
+  A.kept = run.takes.filter(t => t.keep && t.vid).map(t => { const o = (A.kept || []).find(x => x.vid === t.vid) || {}; return Object.assign({}, o, { vid: t.vid, kind: t.kind, slot: t.slot, gaps: t.gaps || o.gaps || null, tx: t.tx || o.tx, wt: t.wt || o.wt, sp: t.sp || o.sp, dur: t.dur || o.dur, cut: t.cut || o.cut || null }); });
+  saveAll();
+}
+function tapeChrome(on) { $('prompter').hidden = !on; $('tapeBar').hidden = !on; $('tally').hidden = !on; $('tapeHint').hidden = !on; }
+
+async function startSession(g, mode) {
+  if (mode === 'pocket' && g.units.some(u => u.kept && u.kept.length)) mode = 'phone';   // finish on the phone so every piece matches
+  const audioOnly = g.units.some(u => u.audio); if (audioOnly && mode === 'pocket') mode = 'phone';   // voiceover: the phone records the sound itself
+  let units = g.units.filter(u => u.status === 'todo');
+  if (mode === 'rehearse') units = units.filter(u => !u.isSlate);
+  if (!units.length) units = g.units.filter(u => !u.isSlate);
+  if (!units.length) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return homeMsg('This browser can\'t use the microphone here. Open the app in Safari.');
+  homeMsg(''); nowKey = ''; store.set('st3.now', '');
+  audioCtx();                                     // (no iPhone speech voice here: it would mute the mic)
+  markerPrime();
+  run = { mode, g, units, tok: 0, k: 0, takes: [], keepers: [], slateKept: null, i: 0, steps: [], audio: audioOnly, att: 0 };
+  $('tape').hidden = false; SCREENS.forEach(x => $(x).hidden = true);
+  const camOn = !audioOnly && (mode === 'phone' || (mode === 'rehearse' && opts.mode === 'phone')); run.camOn = camOn;
+  $('tape').classList.toggle('audioOnly', !camOn); $('ask').hidden = true; fitTape(); $('recDot').hidden = true; $('tapeMsg').textContent = '';
+  $('frameUI').hidden = true; $('frameGrid').hidden = true; tapeChrome(true);
+  try { await openMedia(camOn); }
+  catch (e) { abortSession(); return homeMsg('Microphone/camera permission was refused. Allow it for this site (Settings › Safari › Camera & Microphone), then try again.'); }
+  try { run.lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  setUnit(0);
+  run.sr = canListen();
+  hint('One second of quiet — checking the room…'); const lv = [];
+  for (let j = 0; j < 10; j++) { lv.push(level()); await sleep(100); if (!run) return; }
+  lv.sort((x, y) => x - y); floorLvl = Math.min(0.02, Math.max(0.00005, lv[2] || 0.0002)); hint('');
+  if (mode === 'rehearse') { run.kind = 'scene'; run.steps = rehearseSteps(); if (run.sr) startTakeSR(); return play(0); }
+  frameUp();
+}
+
+/* ---------- set your shot (phone) / start the camera (Pocket 3) — nothing records until you say so ---------- */
+function frameUp(reframe) {
+  run.framing = true; run.land = innerWidth > innerHeight; run.reframe = !!reframe;
+  tapeChrome(false); $('frameUI').hidden = false; $('frameGrid').hidden = run.mode !== 'phone' || run.audio;
+  const first = nextKind() || 'scene', takeSpec = [A.framing, A.camera].filter(Boolean).join(' · ');
+  const spec = first === 'slate' ? '🪧 SLATE FIRST — ' + slateLook(A).toUpperCase() + '.  Then your takes: ' + (A.framing || 'take framing') + ' (I’ll stop so you can reset the camera).' : (A.slate === 'tail' ? (A.framing || '') + '.  Tail slate after: ' + slateLook(A) + ' (I’ll stop so you can reset the camera).' : takeSpec);
+  if (run.audio) { frameUpAudio(reframe); return; }
+  $('frameTitle').textContent = reframe ? (first === 'slate' ? '🪧 Set up the SLATE — ' + slateLook(A).toUpperCase() : '🎬 Set up your TAKES — ' + (A.framing || 'take framing').toUpperCase() + (A.partLabel ? ' · ' + A.partLabel : '')) : run.mode === 'phone' ? '📐 Set your shot' : '🎥 Press record on the Pocket 3';
+  $('frameSpec').textContent = reframe ? (first === 'slate' ? 'Next up is the SLATE: ' + (A.slateText || '') + '.  ' : 'Next up are your takes.  ') + 'Check your frame, then tap ROLL' + (canListen() ? ' (or say “ready”).' : '.')
+    : (run.mode === 'phone' ? 'Prop the phone, frame yourself, then tap ROLL' : 'Point it at your mark and start recording, then tap ROLL')
+    + (canListen() ? ' (or say “ready”).' : '.') + (spec ? '  ' + spec : '') + (run.units.length > 1 ? '  ·  ' + run.units.length + ' pieces in this sitting.' : '');
+  if (!reframe && run.mode !== 'phone') $('frameSpec').textContent += '\n\n' + planLines(run.g).join('\n');   // phone: keep the preview big — the plan is on the card
+  slateMarksBox(first === 'slate' ? A : null);
+  $('fFlip').hidden = run.mode !== 'phone'; $('fBeep').hidden = run.mode !== 'pocket';
+  $('fBeep').onclick = beepCheck;
+  requestAnimationFrame(placeCam);
+  const check = () => { if (run.mode !== 'phone') return; const wantLand = /landscape|horizontal/i.test(spec + ' ' + A.direction), land = innerWidth > innerHeight; $('frameWarn').textContent = wantLand && !land ? '↻ Turn your phone sideways — casting wants LANDSCAPE.' : ''; };
+  check();
+  run.onResize = async () => {
+    check(); if (!run || !run.framing || run.mode !== 'phone') return;
+    const now = innerWidth > innerHeight; if (now === run.land) return; run.land = now;
+    closeMedia(); try { await openMedia(true); } catch (e) {}
+  };
+  addEventListener('resize', run.onResize);
+  $('fRoll').onclick = roll;
+  if (run.mode === 'pocket' && !reframe) setTimeout(() => { if (run && run.framing) beepCheck(); }, 600);
+  $('fFlip').onclick = async () => { opts.cam = opts.cam === 'user' ? 'environment' : 'user'; saveAll(); closeMedia(); try { await openMedia(true); } catch (e) {} };
+  listenFor(v => { if (v.type === 'again') roll(); });
+}
+// how far from the lens each slate position is (6'1", phone or Pocket 3 at chest height, normal wide lens)
+const MARK_DIST = { 'Close-up': 'about 3 ft from the lens', 'Waist up': 'about 5 ft', 'Full body': 'about 9–10 ft — head to toe with a little room' };
+function slateMarksBox(u) {
+  let b = $('slateMarks'); if (!b) { b = document.createElement('div'); b.id = 'slateMarks'; $('frameSpec').after(b); }
+  b.textContent = '';
+  const st = u && u.slateSteps || []; const pos = [...new Set(st.map(x => x.at))];
+  if (!u || pos.length < 2) return;
+  b.innerHTML = `<b>🪧 Tape a mark on the floor for each:</b> ${pos.map((p, i) => `${i + 1}. <b>${esc(p.toUpperCase())}</b> ${esc((MARK_DIST[p] || 'where casting asked').replace(/^about /, '≈ ').replace(/ —.*/, ''))}`).join(' · ')}. Frame for the <b>${esc(pos.includes('Full body') ? 'FULL BODY' : pos[pos.length - 1].toUpperCase())}</b> mark; step in for the closer shots. I’ll call every step and when to move. ${u.slateOneShot ? '<b>Casting wants ONE continuous shot</b> — the walk stays in, keep it brisk.' : 'The walk gets cut out.'}`;
+}
+function frameUpAudio(reframe) {
+  slateMarksBox(null);
+  $('frameTitle').textContent = '🎙 Mic check — audio only';
+  $('frameSpec').textContent = 'Phone 6–8 inches from your mouth, a little off to the side. Soft room or closet, airplane mode on. Say a line at full performance volume, then tap ROLL' + (canListen() ? ' (or say “ready”).' : '.') + (reframe ? '' : '\n\n' + planLines(run.g).join('\n'));
+  $('fFlip').hidden = true; $('fBeep').hidden = true; $('frameWarn').textContent = '';
+  run.onResize = () => {}; addEventListener('resize', run.onResize);
+  $('fRoll').onclick = roll;
+  listenFor(v => { if (v.type === 'again') roll(); });
+}
+async function roll() {
+  if (!run || !run.framing) return; run.framing = false; stopListening();
+  removeEventListener('resize', run.onResize);
+  $('frameUI').hidden = true; $('frameGrid').hidden = true; tapeChrome(true); placeCam();
+  if (run.mode === 'pocket' && !run.reframe) { hint('Here we go.'); await marker('session', A.qIndex || 1); }
+  run.lastFrame = nextKind(); run.lastUnit = A && A.id; run.reframe = false;
+  nextTake();
+}
+
+function slateRunSteps() {
+  const st = A.slateSteps || [];
+  if (st.length > 1) return st.map((x, i) => ({ k: 'slate', multi: true, text: x.say ? 'Say: “' + x.say + '”' + (x.do ? '\n' + x.do : '') : x.do, say: x.say, act: x.do, at: x.at, sec: x.sec, n: i + 1, of: st.length }));
+  return [{ k: 'slate', text: A.slateText }];
+}
+function rehearseSteps() {                       // rehearsal walks the slate too, where it'll actually be, with its framing
+  const st = sceneSteps(), sl = A.slate !== 'none' && A.slateText ? slateRunSteps() : [];
+  return A.slate === 'tail' ? st.concat(sl) : sl.concat(st);
+}
+function nextKind() {
+  if (A.slate === 'head' && run.slateKept == null) return 'slate';
+  if (run.keepers.length < A.takes) return 'scene';
+  if (A.slate === 'tail' && run.slateKept == null) return 'slate';
+  return null;
+}
+async function nextTake(quick) {
+  if (!run) return; $('ask').hidden = true; stopListening();
+  const kind = nextKind(); if (!kind) return run.k < run.units.length - 1 ? unitDone() : wrapUp();
+  if (run.lastFrame && !run.audio && (run.lastFrame !== kind || run.lastUnit !== A.id)) { run.lastFrame = kind; run.lastUnit = A.id; return frameUp(true); }   // every slate, and the start of every series of takes, gets its own setup screen
+  run.lastFrame = kind; run.lastUnit = A.id;
+  const tok = ++run.tok; run.kind = kind; run.inTake = true;
+  run.takes.push({ n: run.takes.length + 1, kind, keep: null, att: ++run.att });
+  run.steps = kind === 'slate' ? slateRunSteps() : sceneSteps(); run.i = 0; drawStep();
+  if (!stream) { try { await openMedia(run.camOn); } catch (e) {} }
+  if (run.mode === 'pocket') await marker('start');
+  run.sr = canListen();
+  if (run.sr) startTakeSR();
+  run.cmdMark = 0;
+  const tn = run.takes.filter(t => t.kind === 'scene').length;
+  const tnote = kind === 'scene' ? takeNote() : '';
+  for (let k = quick ? 2 : 3; k > 0; k--) { $('tapeMsg').textContent = k; hint(kind === 'slate' ? 'Slate coming up' + (run.steps.length > 1 ? ' — ' + run.steps.length + ' steps, I’ll call each one' : '') : (A.partLabel ? A.partLabel + ' · ' : '') + 'Take ' + tn + (tnote ? ' — ' + tnote : '') + (run.sr ? ' · say “start over” any time' : '')); await sleep(quick ? 500 : 650); if (!run || tok !== run.tok) return; }
+  run.cmdMark = takeWords().length;
+  $('tapeMsg').textContent = ''; hint('');
+  if (run.mode === 'phone') startRecorder();
+  play(0);
+}
+function pickAudioMime() { return ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || ''; }
+function startRecorder() {
+  chunks = []; const audioOnly = !stream.getVideoTracks().length, mime = audioOnly ? pickAudioMime() : pickMime();
+  try { recorder = new MediaRecorder(stream, mime ? (audioOnly ? { mimeType: mime, audioBitsPerSecond: 256000 } : { mimeType: mime, videoBitsPerSecond: opts.res === '1080' ? 12e6 : 6e6, audioBitsPerSecond: 160000 }) : {}); }
+  catch (e) { recorder = new MediaRecorder(stream); }
+  recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  recorder.start(1000); recording = true; recStart = Date.now(); $('recDot').hidden = false;
+  run.lv = []; clearInterval(run.lvT); run.lvT = setInterval(() => { if (run && run.lv) { run.lv.push({ t: Date.now(), l: level() }); if (run.lv.length > 12000) run.lv.shift(); } }, 50);
+}
+async function stopRecorder() {
+  if (run) clearInterval(run.lvT);
+  if (!recorder || !recording) return null;
+  const blob = await new Promise(ok => { recorder.onstop = () => ok(new Blob(chunks, { type: (recorder.mimeType || (stream && !stream.getVideoTracks().length ? 'audio/mp4' : 'video/mp4')).split(';')[0] })); try { recorder.stop(); } catch (e) { ok(null); } });
+  recording = false; recorder = null; $('recDot').hidden = true; return blob;
+}
+// When you say "that's a keeper", trim the tape back to just before you started saying it.
+// The trim removes ONLY the words "that's a keeper": everything you performed before it stays, plus a short beat.
+function keeperCut() { return Math.max(1, (speechOnsetBefore(Date.now()) - recStart) / 1000 - 0.4); }
+function speechOnsetBefore(T) {
+  const lv = (run && run.lv) || [], on = Math.max(floorLvl * 2.5, 0.0006);
+  let i = lv.length - 1; while (i >= 0 && lv[i].t > T) i--;
+  while (i >= 0 && lv[i].l < on && T - lv[i].t < 2500) i--;          // skip the silence after the phrase
+  let first = i >= 0 ? lv[i].t : T, quiet = 0;
+  for (; i > 0; i--) {
+    if (lv[i].l >= on) { first = lv[i].t; quiet = 0; }
+    else { quiet += lv[i].t - lv[i - 1].t; if (quiet >= 350) break; }
+    if (T - lv[i].t > 3500) return T - 1100;
+  }
+  return first;
+}
+function waitForCall() {
+  if (!run || !run.inTake) return;
+  hint(canListen() ? (Voice.state === 'ready' || !LocalSR ? 'Rolling — say “that’s a keeper” (or “cut”) when you’re done, or tap ■' : '🎙 Voice is still loading — tap ✓ Keeper or ■ when you’re done') : 'Rolling — tap ✓ Keeper or ■ Stop take when you’re done');
+}
+function waitForActor(tok, slate) {
+  return new Promise(done => {
+    const pause = slate ? 5000 : +opts.pause;
+    let spoke = 0, quietSince = 0, loud = 0; const t0 = Date.now();
+    const iv = setInterval(() => {
+      if (!run || tok !== run.tok) { clearInterval(iv); return done(false); }
+      if (Date.now() - t0 < 250) return;
+      const l = level(), on = onLvl(), off = offLvl();
+      if (l > on) { loud++; if (loud >= 3) spoke = spoke || Date.now(); quietSince = 0; }
+      else { loud = 0; if (l < off && spoke) { quietSince = quietSince || Date.now(); if (Date.now() - quietSince >= pause && Date.now() - spoke > 400) { clearInterval(iv); done(true); } } }
+    }, 50);
+  });
+}
+async function play(i) {
+  if (!run) return; const tok = ++run.tok; hush(); run.i = i; drawStep();
+  const s = run.steps[i];
+  if (!s) { if (run.mode === 'rehearse') return endRehearsal(); return waitForCall(); }   // a take only ends when YOU end it
+  if (s.k === 'slate' && s.multi) return slateStep(i, tok);
+  if (s.k === 'slate' && run.mode === 'rehearse') { if (await (run.sr ? waitForLineSR(tok, s.text, false) : waitForActor(tok, false))) play(i + 1); return; }   // rehearsal: say it, move on
+  if (s.k === 'slate' || s.k === 'free') return waitForCall();          // slate / physical take: rolls until you say “that's a keeper” (or “cut”) or tap ■ — never on a pause
+  if (s.k === 'me') { if (await (run.sr ? waitForLineSR(tok, s.text, false) : waitForActor(tok, false))) play(i + 1); return; }
+  if (s.k === 'dir') { await sleep(1300); if (run && tok === run.tok) play(i + 1); return; }   // directions show on screen; they aren't read aloud
+  run.speaking = true;
+  await say(sayable(s.text), s.k === 'dir' ? '~narrator' : s.who);
+  if (run && tok === run.tok) await sleep(350);                       // let the reader's last words clear the listener
+  if (run) { run.speaking = false; run.cmdMark = takeWords().length; }
+  if (!run || tok !== run.tok) return;
+  if (s.k === 'dir') { await sleep(Math.min(2500, 600 + s.text.length * 25)); if (!run || tok !== run.tok) return; }
+  play(i + 1);
+}
+// ---- a slate in steps: I call each one, count it, tell you when to move; the walk between marks is cut out ----
+async function slateStep(i, tok) {
+  const s = run.steps[i]; run.stepSkip = false;
+  if (s.say) {
+    const ok = run.sr ? await waitForLineSR(tok, s.say, false) : await waitForActor(tok, false);
+    if (!ok || !run || tok !== run.tok) return;
+    if (/smile/i.test(s.act || '')) { hint('Smile… hold it'); await sleep(1300); hint(''); }
+  } else {
+    for (let k = s.sec; k > 0; k--) {
+      $('tapeMsg').textContent = k; await sleepOrSkip(1000);
+      if (!run || tok !== run.tok) return; if (run.stepSkip) break;
+    }
+    $('tapeMsg').textContent = '';
+  }
+  if (!run || tok !== run.tok) return;
+  afterSlateStep(i, tok);
+}
+const sleepOrSkip = ms => new Promise(ok => { const t0 = Date.now(), iv = setInterval(() => { if (!run || run.stepSkip || Date.now() - t0 >= ms) { clearInterval(iv); ok(); } }, 50); });
+async function afterSlateStep(i, tok) {
+  const s = run.steps[i], nx = run.steps[i + 1] && run.steps[i + 1].multi ? run.steps[i + 1] : null;
+  $('tapeMsg').textContent = '';
+  if (!nx) { if (run.mode === 'rehearse') return play(i + 1); hint(''); return endTake(); }   // the slate ends by itself → “keep it?”
+  if (nx.at !== s.at && !(await slateMove(s, nx, tok))) return;
+  if (run && tok === run.tok) play(i + 1);
+}
+async function slateMove(s, nx, tok) {
+  const cut = !A.slateOneShot && run.mode !== 'rehearse', back = ['Close-up', 'Waist up', 'Full body'].indexOf(nx.at) > ['Close-up', 'Waist up', 'Full body'].indexOf(s.at);
+  const t = run.takes[run.takes.length - 1];
+  run.moving = true; run.stepSkip = false;
+  $('pWho').textContent = 'Move'; $('pWho').classList.add('me'); $('pText').classList.add('me');
+  $('pText').textContent = `Step ${back ? 'BACK' : 'IN'} to your ${nx.at.toUpperCase()} mark` + (MARK_DIST[nx.at] ? ` (${MARK_DIST[nx.at].replace(/ —.*/, '')})` : '');
+  $('pNext').textContent = run.mode === 'rehearse' ? 'Rehearsal: walk to your mark.' : cut ? 'This walk is cut out of the tape — no rush. Tap the text when you’re set.' : 'Casting wants one continuous shot — walk briskly, it stays on tape.';
+  let gapFrom = null;
+  if (cut && run.mode === 'phone' && recording) gapFrom = Math.max(0, (Date.now() - recStart) / 1000 - 0.15);
+  if (cut && run.mode === 'pocket') { $('tapeMsg').textContent = '⏸'; await marker('end'); }
+  const secs = cut ? 4 : 3;
+  for (let k = secs; k > 0; k--) { $('tapeMsg').textContent = k; await sleepOrSkip(1000); if (!run || tok !== run.tok) { run && (run.moving = false); return false; } if (run.stepSkip) break; }
+  $('tapeMsg').textContent = ''; run.moving = false;
+  if (gapFrom != null && t) (t.gaps = t.gaps || []).push([+gapFrom.toFixed(2), +((Date.now() - recStart) / 1000 + 0.25).toFixed(2)]);
+  if (cut && run.mode === 'pocket') { $('pNext').textContent = 'Hold still — rolling again…'; run.takes.push({ n: run.takes.length + 1, kind: 'slate', keep: null, att: t ? t.att : run.att, part: true }); await marker('start'); }
+  return !!run && tok === run.tok;
+}
+// tap the prompter / › during a slate step = “done with this step”
+function slateTap() {
+  const s = run && run.steps[run.i]; if (!s || !s.multi || !run.inTake && run.mode !== 'rehearse') return false;
+  if (run.moving || !s.say) { run.stepSkip = true; return true; }
+  const tok = ++run.tok; afterSlateStep(run.i, tok); return true;
+}
+// what this take is for, when casting wants each take different (Take 1 American, Take 2 British…)
+function takeNote() { const n = A && A.takeNotes || []; return n.length ? n[Math.min(run.keepers.length, n.length - 1)] : ''; }
+$('tRestart').onclick = () => { if (!run) return; if (run.mode === 'rehearse') return play(0); restartTake(); };
+$('tNext').onclick = () => { if (!run) return; if (slateTap()) return; play(Math.min(run.i + 1, run.steps.length)); };
+$('tBack').onclick = () => { if (run) play(Math.max(0, run.i - 1)); };
+$('pText').onclick = () => { if (run && slateTap()) return; if (run && run.steps[run.i] && ['me', 'slate', 'free'].includes(run.steps[run.i].k)) { if (run.steps[run.i].k !== 'me') return endTake(); play(run.i + 1); } };
+// one tap: end the take AND keep it (same as saying "that's a keeper")
+$('tKeep').onclick = () => { if (!run || run.mode === 'rehearse') return; if (run.inTake) { run.pending = { type: 'keep' }; run.pendingVoice = false; endTake(); } else verdict({ type: 'keep' }); };
+$('tStop').onclick = () => { if (!run) return; if (run.mode === 'rehearse') return endRehearsal(true); if (run.inTake) endTake(); else askVerdict(); };
+$('tExit').onclick = () => exitSession();
+
+async function endTake() {
+  if (!run || !run.inTake) return; run.inTake = false; run.tok++; hush();
+  const t = run.takes[run.takes.length - 1];
+  // hold a beat after the scene (camera still rolling); a "that's a keeper" said in this beat still counts and is trimmed off
+  run.tail = !run.pending; const t0 = Date.now(), beat = run.pending ? 250 : run.kind === 'slate' ? 900 : 2200;
+  while (run && Date.now() - t0 < beat && !(run.tail && run.pending)) await sleep(50);
+  if (!run) return; run.tail = false;
+  if (run.mode === 'phone') snapTake(t);
+  stopTakeSR();
+  if (run.mode === 'phone') {
+    const blob = await stopRecorder(); t.dur = (Date.now() - recStart) / 1000;
+    if (blob && blob.size) {
+      t.vid = 'take-' + A.id + '-' + Date.now();
+      try { await putVid({ id: t.vid, aid: A.id, kind: 'take', name: fileBase(A) + ' — take ' + t.n, title: run.g.title, part: A.partLabel, cut: t.cut || null, blob, at: Date.now() }); }
+      catch (e) { t.vid = null; hint('Couldn’t save that take to the phone — storage full?'); }
+    }
+  }
+  if (run.mode === 'pocket') await marker(run.pendingVoice ? 'endv' : 'end');
+  run.pendingVoice = false;
+  askVerdict();
+}
+function askVerdict() {
+  if (!run) return; const t = run.takes[run.takes.length - 1]; if (!t) return nextTake();
+  const isSlate = t.kind === 'slate';
+  $('ask').hidden = false;
+  const tn = !isSlate && A.takeNotes && A.takeNotes.length ? ' (' + takeNote() + ')' : '';
+  $('askTitle').textContent = (A.partLabel && run.units.length > 1 ? A.partLabel + ' · ' : '') + (isSlate ? 'Slate — keep it?' : 'Take ' + run.takes.filter(x => x.kind === 'scene').length + tn + ' — keeper?');
+  $('askSub').textContent = canListen() ? 'Say “That\'s a keeper” or “Not a keeper” — or tap.' : 'Tap one.';
+  setAsk([['✓ Keeper', 'primary', () => verdict({ type: 'keep' })], ['✗ Not a keeper', '', () => verdict({ type: 'nokeep' })], ['↻ Go again', '', () => verdict({ type: 'again' })], ['Finish now', 'ghost', () => verdict({ type: 'finish' })]]);
+  if (run.pending) { const v = run.pending; run.pending = null; return verdict(v); }
+  listenFor(verdict, true);
+}
+async function restartTake() {
+  if (!run || !run.inTake) return;
+  run.inTake = false; run.tok++; hush(); stopTakeSR();
+  const t = run.takes[run.takes.length - 1]; if (t) { t.keep = false; t.restarted = true; }
+  $('tapeMsg').textContent = '↺';
+  if (run.mode === 'phone') await stopRecorder();    // that attempt is thrown away
+  if (run.mode === 'pocket') await marker('end');
+  if (!run) return; $('tapeMsg').textContent = '';
+  nextTake(true);
+}
+
+/* ---------- following your lines & hearing your calls ---------- */
+let tk = null;
+function takeWords() { return tk ? tk.base.concat(wordsN(tk.sess)) : []; }
+// "220" and "two twenty" should match: spell numbers out on both sides
+const ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '), TENS = ' ten twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+function numWords(n) { if (n < 20) return [ONES[n]]; if (n < 100) return [TENS[Math.floor(n / 10)]].concat(n % 10 ? [ONES[n % 10]] : []); if (n < 1000) return [ONES[Math.floor(n / 100)], 'hundred'].concat(n % 100 ? numWords(n % 100) : []); if (n < 10000) return numWords(Math.floor(n / 1000)).concat(['thousand'], n % 1000 ? numWords(n % 1000) : []); return [String(n)]; }
+const wordsN = t => words(t).flatMap(w => /^\d{1,4}$/.test(w) ? numWords(+w) : [w]);
+function startTakeSR() {
+  stopListening(); stopTakeSR();
+  tk = { base: [], sess: '', want: true, cbs: new Set(), rec: null, wt: [] };
+  const me = tk, r = new SR();
+  r.onresult = e => { if (me.rec !== r) return; me.sess = Array.from(e.results).map(x => x[0].transcript).join(' '); const n = takeWords().length, lw = me.wt[me.wt.length - 1]; if (!lw || lw.n !== n) { me.wt.push({ t: Date.now(), n }); if (me.wt.length > 400) me.wt.shift(); } me.cbs.forEach(f => f()); takeCmd(); };
+  r.onerror = () => { me.want = false; };
+  me.rec = r; r.start();
+}
+function stopTakeSR() { if (!tk) return; tk.want = false; const r = tk.rec; tk.rec = null; tk = null; if (r) try { r.abort(); } catch (e) {} }
+function waitForLineSR(tok, text, slate) {
+  return new Promise(done => {
+    const target = wordsN(sayable(text)), mark = takeWords().length, me = tk; let t = null, fin = false;
+    const need = slate ? 2500 : Math.max(1200, target.length * 280), quietNeed = slate ? 5000 : Math.max(1800, +opts.pause * 1.6);
+    let spoke = 0, talk = 0, quiet = 0, last = Date.now();
+    const finish = ok => { if (fin) return; fin = true; clearTimeout(t); clearInterval(iv); if (me) me.cbs.delete(check); done(ok); };
+    const check = () => {
+      if (!run || tok !== run.tok) return finish(false);
+      if (slate) return;                                   // slates end on "keeper", ■, or a long pause
+      const att = takeWords().slice(mark); if (!att.length) return;
+      const m = matchScore(target, att); clearTimeout(t);
+      // most of the line heard → move on; in noise, the END of your line plus a pause is enough
+      if (m.score >= 0.55) t = setTimeout(() => finish(true), m.tail ? Math.max(450, +opts.pause * 0.6) : 1700);
+      else if (m.tail && m.score >= 0.3 && att.length >= Math.min(3, target.length)) t = setTimeout(() => finish(true), Math.max(900, +opts.pause));
+    };
+    // backstop: an improvised line or a missed word never strands you — finished talking + a real pause moves on
+    const iv = setInterval(() => {
+      if (!run || tok !== run.tok) return finish(false);
+      const now = Date.now(), dt = now - last; last = now;
+      const l = level(), on = onLvl();
+      if (l > on) { talk += dt; quiet = 0; spoke = spoke || now; } else if (spoke) quiet += dt;
+      const att = takeWords().slice(mark).length;
+      if (spoke && quiet > quietNeed && (talk > need * 0.55 || att >= target.length * 0.6)) finish(true);
+    }, 100);
+    if (me) me.cbs.add(check);
+  });
+}
+const lastMine = () => { let k = -1; run.steps.forEach((s, i) => { if (['me', 'slate', 'free'].includes(s.k)) k = i; }); return k; };
+function takeCmd() {
+  if (!run || run.speaking) return;
+  const w = takeWords(), from = Math.max(run.cmdMark || 0, w.length - 9), tail = w.slice(from).join(' ');
+  if (tail) hint('…' + w.slice(-7).join(' '));
+  let v = parseVerdict(tail); if (!v) { run.cmdSeen = null; return; }
+  // While the camera rolls, only clear, deliberate calls count — never a single stray word the recognizer guessed
+  if (run.inTake || run.tail) {
+    const ok = v.type === 'keep' ? /keeper/.test(tail) : v.type === 'nokeep' ? /keeper/.test(tail) : v.type === 'cut' ? /(and cut|cut it|cut there|end take|stop take|stop recording)/.test(tail)
+      : v.type === 'restart' ? /(start over|from the top|start again|back to the top)/.test(tail) : false;
+    if (!ok) return;
+    const now = Date.now();                      // the guess must hold steady for a moment before it ends anything
+    if (!run.cmdSeen || run.cmdSeen.type !== v.type) { run.cmdSeen = { type: v.type, t: now }; clearTimeout(run.cmdT); run.cmdT = setTimeout(() => takeCmd(), 380); return; }
+    if (now - run.cmdSeen.t < 320) { clearTimeout(run.cmdT); run.cmdT = setTimeout(() => takeCmd(), 340 - (now - run.cmdSeen.t)); return; }
+    run.cmdSeen = null;
+  }
+  const inSides = v.phrase && (' ' + words((A.sides || '') + ' ' + (A.slateText || '')).join(' ') + ' ').includes(' ' + v.phrase.trim() + ' ');
+  if (v.type === 'restart' && !inSides) { run.cmdMark = w.length; return run.mode === 'rehearse' ? play(0) : restartTake(); }
+  if (run.tail && !run.pending && (v.type === 'keep' || v.type === 'nokeep') && !inSides) {   // said in the beat after the scene
+    run.cmdMark = w.length; run.pending = { type: v.type }; run.pendingVoice = true;
+    const t = run.takes[run.takes.length - 1];
+    if (t && run.mode === 'phone' && recording) t.cut = keeperCut();
+    return;
+  }
+  if (!run.inTake || run.i < lastMine()) return;      // keeper calls only count once you're on your last line
+  if ((v.type === 'keep' || v.type === 'nokeep' || v.type === 'cut') && !inSides) {
+    run.cmdMark = w.length; run.pending = v.type === 'cut' ? null : { type: v.type }; run.pendingVoice = true;
+    const t = run.takes[run.takes.length - 1];
+    if (t && run.mode === 'phone' && recording) t.cut = keeperCut();
+    endTake();
+  }
+}
+function setAsk(btns) { const b = $('askBtns'); b.textContent = ''; btns.forEach(([l, c, f]) => { const x = document.createElement('button'); x.textContent = l; x.className = c; x.onclick = f; b.append(x); }); }
+async function verdict(v) {
+  if (!run) return; const t = run.takes[run.takes.length - 1];
+  if (v.type === 'unlike') return unlike(v.n);
+  if (v.type === 'restart') v = { type: 'again' };
+  if (v.type === 'hold' || v.type === 'cut') return;
+  stopListening();
+  if (v.type === 'finish') { if (!run.keepers.length && run.slateKept == null && !run.units.some(u => u.status !== 'todo') && !confirm('Nothing is marked as a keeper yet. Finish anyway?')) return askVerdict(); return wrapUp(); }
+  if (t && t.keep == null && (v.type === 'keep' || v.type === 'nokeep')) {
+    t.keep = v.type === 'keep';
+    run.takes.forEach(x => { if (x !== t && x.part && x.att === t.att && x.keep == null) x.keep = t.keep; });
+    if (t.part) { const head = run.takes.find(x => x.att === t.att && !x.part); if (head && head.keep == null) head.keep = t.keep; }
+    if (t.keep) {
+      const h = (A.holes || []).findIndex(x => x.kind === t.kind);
+      if (h >= 0) { t.slot = A.holes[h].slot; A.holes.splice(h, 1); }
+      else t.slot = 1 + Math.max(-1, ...run.takes.filter(x => x.keep && x !== t && x.slot != null).map(x => x.slot));
+      if (t.kind === 'slate') run.slateKept = t.n; else run.keepers.push(t.n);
+    }
+    else if (t.vid) { delVid(t.vid).catch(() => {}); t.vid = null; }
+    if (run.mode === 'pocket') marker(t.keep ? 'keep' : 'scrap');
+    persistKept(); drawTally();
+  }
+  if (!nextKind()) return run.k < run.units.length - 1 ? unitDone() : wrapCountdown();
+  countdownTo(nextTake, 4, nextKind() === 'slate' ? 'Slate next' : 'Next take' + (A.takeNotes && A.takeNotes.length ? ': ' + takeNote() : ''));
+}
+function unlike(n) {
+  const idx = n - 1; if (idx < 0 || idx >= run.keepers.length) { $('heard').textContent = `There's no keeper #${n}.`; return; }
+  const tn = run.keepers.splice(idx, 1)[0]; const t = run.takes.find(x => x.n === tn);
+  if (t) { t.keep = false; if (t.vid) { delVid(t.vid).catch(() => {}); t.vid = null; } }
+  persistKept(); drawTally(); $('heard').textContent = `Got it — keeper #${n} is out.`;
+  if (run.wrapT) { clearInterval(run.wrapT); run.wrapT = null; }
+  countdownTo(nextTake, 4, 'Next take');
+}
+function countdownTo(fn, sec, label) {
+  if (run.wrapT) clearInterval(run.wrapT);
+  $('ask').hidden = false; let s = sec;
+  const tick = () => { $('askTitle').textContent = `${label} in ${s}…`; };
+  $('askSub').textContent = 'Reset your mark.' + (canListen() ? ' (Say “hold on” to pause.)' : '');
+  setAsk([['Go now', 'primary', () => { clearInterval(run.wrapT); run.wrapT = null; fn(); }], ['Hold on', '', () => { clearInterval(run.wrapT); run.wrapT = null; $('askTitle').textContent = 'Paused'; setAsk([['▶ Ready', 'primary', fn], ['Finish now', 'ghost', () => verdict({ type: 'finish' })]]); listenFor(v => { if (v.type === 'again') fn(); }); }]]);
+  tick(); listenFor(v => { if (v.type === 'unlike') return unlike(v.n); if (v.type === 'hold') { $('askBtns').children[1].click(); } if (v.type === 'again') { clearInterval(run.wrapT); run.wrapT = null; fn(); } });
+  run.wrapT = setInterval(() => { s--; if (s <= 0) { clearInterval(run.wrapT); run.wrapT = null; stopListening(); fn(); } else tick(); }, 1000);
+}
+function wrapCountdown() {
+  countdownTo(wrapUp, 5, 'All keepers in — wrapping up');
+  $('askSub').textContent = 'Changed your mind? Say “I don\'t like take 2” (or tap Hold on).';
+}
+async function finishUnit(u) {                       // a piece is done when its last keeper is in
+  if (run.mode === 'pocket') { await marker('summary', run.takes.map(t => !!t.keep)); if (!nextKind()) u.status = 'filmed'; }
+  else if (run.mode === 'phone') { persistKept(); if (u.kept && u.kept.length && !nextKind()) u.status = 'shot'; }
+  saveAll();
+}
+async function unitDone() {
+  stopListening(); if (run.wrapT) { clearInterval(run.wrapT); run.wrapT = null; }
+  const prev = A; await finishUnit(prev); if (!run) return;
+  setUnit(run.k + 1);
+  const ch = [], same = s => !s || /^same\b/i.test(s);
+  if (!same(A.wardrobe) && A.wardrobe !== prev.wardrobe) ch.push('👕 ' + A.wardrobe);
+  if (A.look && A.look !== prev.look) ch.push('💇 ' + A.look);
+  if (A.framing && A.framing !== prev.framing) ch.push('🎥 ' + A.framing);
+  const label = 'Next: ' + (A.partLabel || 'next piece');
+  countdownTo(startUnit, ch.length ? 10 : 5, label);
+  $('askSub').textContent = ch.length ? 'Change: ' + ch.join('  ·  ') : 'Same setup — reset your mark.';
+}
+async function startUnit() { if (!run) return; $('ask').hidden = true; if (run.mode === 'pocket') await marker('session', A.qIndex || 1); nextTake(); }
+async function wrapUp() {
+  if (!run) return; stopListening(); stopTakeSR(); if (run.wrapT) clearInterval(run.wrapT);
+  const r = run, g = r.g;
+  if (r.mode === 'pocket') { $('ask').hidden = false; $('askTitle').textContent = 'Marking your keepers for the Mac…'; setAsk([]); }
+  if (r.mode !== 'rehearse') await finishUnit(A);
+  try { r.lock && r.lock.release(); } catch (e) {}
+  closeMedia(); run = null; hush();
+  const gg = groups().find(x => x.key === g.key) || g;
+  if (r.mode === 'pocket') { const bw = $('beepWarn'); if (bw) bw.hidden = true;
+    const health = mkMiss ? ` ⚠️ ${mkMiss} of ${mkTotal} beeps may not have reached the camera — if the footage can't be sorted, use Edit a raw video.` : ` ✓ All ${mkTotal} beeps were heard.`;
+    return doneScreen(gg, (gg.units.every(u => u.status !== 'todo') ? 'Stop the camera recording, then open the file with ☰ › Edit a raw video.' : 'Stop the Pocket 3 recording. The rest of this audition is still in your queue.') + health); }
+  if (!gg.units.some(u => u.status === 'shot')) return doneScreen(gg, 'Nothing was kept, so nothing was saved. It’s still in your queue.');
+  if (gg.units.some(u => u.status === 'todo')) return doneScreen(gg, 'Your keepers are saved on the phone. Pick up the rest any time — it’s waiting in your queue.');
+  show('review'); await editGroup(gg); openReview();
+}
+async function exitSession() {
+  if (!run) return;
+  if (run.mode === 'rehearse' || run.framing) { const r = run; run = null; hush(); stopListening(); stopTakeSR(); if (r.onResize) removeEventListener('resize', r.onResize); try { r.lock && r.lock.release(); } catch (e) {} closeMedia(); renderToday(); show('today'); return; }
+  if (!confirm('Leave this audition for now? Every keeper so far is saved — the take in progress is dropped.')) return;
+  const r = run; r.tok++; hush(); stopListening(); stopTakeSR(); if (r.wrapT) clearInterval(r.wrapT);
+  if (r.mode === 'phone') { if (r.inTake) { r.inTake = false; await stopRecorder(); } persistKept(); if (A.kept && A.kept.length && !nextKind()) A.status = 'shot'; }
+  if (r.mode === 'pocket') { if (r.inTake) await marker('end'); await marker('summary', r.takes.map(t => !!t.keep)); if (!nextKind()) A.status = 'filmed'; }
+  saveAll(); try { r.lock && r.lock.release(); } catch (e) {} closeMedia(); run = null; renderToday(); show('today');
+}
+function doneScreen(g, line) {
+  renderToday(); show('today');
+  const nx = nextGroup(groups());
+  $('homeMsg').hidden = true;
+  const box = document.createElement('div'); box.className = 'ok-msg'; box.style.marginTop = '12px';
+  const h = nx && (nx.units.find(u => u.status === 'todo') || nx.units[0]);
+  box.innerHTML = `<b>✓ ${esc(g.title)}.</b> ${esc(line)}${nx ? `<br><br>Next up: <b>${esc(nx.title)}</b>${h && h.wardrobe ? ' — 👕 ' + esc(h.wardrobe) : ''}` : ''}`;
+  $('nextUp').prepend(box);
+}
+function endRehearsal(stop) {
+  if (!stop && run && run.k < run.units.length - 1) {          // rehearse every scene in the sitting
+    setUnit(run.k + 1); run.steps = sceneSteps(); hint('Next: ' + (A.partLabel || 'next scene'));
+    if (run.sr) startTakeSR();
+    return setTimeout(() => { if (run) { hint(''); play(0); } }, 1800);
+  }
+  const r = run; run = null; hush(); stopListening(); stopTakeSR(); try { r && r.lock && r.lock.release(); } catch (e) {} closeMedia(); renderToday(); show('today');
+}
+function abortSession() { run = null; hush(); stopListening(); stopTakeSR(); closeMedia(); show('today'); }
+document.addEventListener('visibilitychange', () => { if (document.hidden && run && run.mode === 'rehearse') endRehearsal(true); });
+
+/* ---------- listening for "that's a keeper" between takes ---------- */
+let rec = null, onCmd = null, lastCmdAt = 0;
+const NUMW = { one: 1, won: 1, first: 1, '1st': 1, two: 2, to: 2, too: 2, second: 2, '2nd': 2, three: 3, third: 3, '3rd': 3, four: 4, for: 4, fourth: 4, five: 5, fifth: 5, six: 6, sixth: 6 };
+function parseVerdict(raw) {
+  const t = ' ' + raw.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+  let m = t.match(/(?:dont|do not|didnt|did not|no longer|dont really|do not really) (?:like|love|want|keep)(?: the)? (?:take|number|keeper)(?: number)? (\w+)/) || t.match(/(?:scrap|drop|remove|lose|cut|toss|ditch|unkeep) (?:the )?(?:take|keeper)(?: number)? (\w+)/);
+  if (m) { const n = +m[1] || NUMW[m[1]]; if (n) return { type: 'unlike', n }; }
+  if (/ (not a keeper|no keeper|not keeper|isnt a keeper|wasnt a keeper|is not a keeper|was not a keeper|thats not it|not that one|dont keep (that|this|it)|do not keep (that|this|it)|scrap (that|this|it)|toss (that|this|it)|throw (that|it) (out|away)|no good) /.test(t)) return { type: 'nokeep' };
+  const kp = t.match(/ (keeper|keep (that|this|it)|keep that one|lets keep|we keep|save (that|this|it)) /);
+  if (kp) return { type: 'keep', phrase: kp[1] };
+  const cu = t.match(/ (and cut|cut it|cut there|thats a cut|end take|stop take|stop recording) /); if (cu) return { type: 'cut', phrase: cu[1] };
+  if (/ (hold on|wait|pause|one second|give me a (sec|second|minute)) /.test(t)) return { type: 'hold' };
+  const rs = t.match(/ (start (it )?over|lets start over|let me start over|start again|from the top|take it from the top|back to the top|restart|cut cut|reset) /);
+  if (rs) return { type: 'restart', phrase: rs[1] };
+  if (/ (again|one more|go again|next take|another( one)?|lets go|take it again|ready|im ready|action|roll (it|camera)|go ahead) /.test(t)) return { type: 'again' };
+  return null;
+}
+function listenFor(cb, keepPre) {
+  onCmd = cb; if (!canListen()) return; $('heard').textContent = '';
+  if (rec) { try { rec.abort(); } catch (e) {} rec = null; }
+  const r = new SR(); r.keepPre = !!keepPre;        // keepPre: a keeper call you started just as the take ended still counts
+  r.onresult = e => {
+    if (r !== rec) return;
+    const text = Array.from(e.results).slice(r.base || 0).map(x => x[0].transcript).join(' ');
+    $('heard').textContent = text.trim() ? '“' + text.trim().slice(-60) + '”' : '';
+    const v = parseVerdict(text);
+    if (v && Date.now() - lastCmdAt > 900) { lastCmdAt = Date.now(); r.base = e.results.length; const f = onCmd; f && f(v); }
+  };
+  rec = r; r.start();
+}
+function stopListening() { onCmd = null; if (rec) { try { rec.abort(); } catch (e) {} rec = null; } }
+
+/* ---------- Pocket 3 beeps (the Mac listens for these) ---------- */
+// Each code = beeps of 280 ms. start, end, keep, scrap are pairs; session = pair + one beep per queue position;
+// summary = pair + one beep per take (high = keeper, low = not).
+const HI = 3950, LO = 3150, MID = 2550;
+const MK = { start: [LO, HI], end: [MID, MID], endv: [LO, MID], keep: [HI, HI], scrap: [LO, LO] };   // endv = take ended by a spoken call (the Mac trims the call off)
+// Beeps are played through the same audio channel as the reader (proven to keep working while the mic is open),
+// strictly one code at a time (a new one never cuts off the last), and the phone listens to its own beeps:
+// if it can't hear one, the camera probably didn't either, and you're told right away.
+let mkQ = Promise.resolve(), mkMiss = 0, mkTotal = 0;
+function toneHeard(freq) {
+  if (!toneAn) return false; toneAn.getFloatFrequencyData(toneBuf);
+  const bin = Math.round(freq / (ac.sampleRate / toneAn.fftSize)), around = [];
+  for (let k = bin - 40; k <= bin + 40; k++) if (k > 2 && k < toneBuf.length && Math.abs(k - bin) > 4) around.push(toneBuf[k]);
+  around.sort((a, b) => a - b); const med = around[Math.floor(around.length / 2)];
+  return Math.max(toneBuf[bin - 1], toneBuf[bin], toneBuf[bin + 1]) - med > 18;
+}
+async function playCode(freqs) {
+  const ctx = audioCtx(); if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+  const t0 = ctx.currentTime + 0.06, step = 0.37, len = 0.28;
+  freqs.forEach((f, k) => {
+    const o = ctx.createOscillator(), e = ctx.createGain(), s = t0 + k * step;
+    o.frequency.value = f; e.gain.setValueAtTime(0, s); e.gain.linearRampToValueAtTime(0.95, s + 0.012); e.gain.setValueAtTime(0.95, s + len - 0.012); e.gain.linearRampToValueAtTime(0, s + len);
+    o.connect(e); e.connect(ctx.destination); o.start(s); o.stop(s + len + 0.02);
+  });
+  const seen = new Set(), began = performance.now() + 60;
+  await new Promise(ok => { const iv = setInterval(() => {
+    const el = performance.now() - began, k = Math.floor(el / (step * 1000));
+    if (k >= 0 && k < freqs.length && el - k * step * 1000 > 40 && el - k * step * 1000 < 260 && toneHeard(freqs[k])) seen.add(k);
+    if (el > freqs.length * step * 1000 + 120) { clearInterval(iv); ok(); } }, 25); });
+  return seen.size / freqs.length;
+}
+function markerPrime() { audioCtx(); mkMiss = 0; mkTotal = 0; }
+function codeFor(kind, extra) {
+  if (kind === 'session') return [MID, LO].concat(Array(Math.max(1, Math.min(30, extra || 1))).fill(HI));
+  if (kind === 'summary') return [MID, HI].concat((extra || []).map(k => k ? HI : LO));
+  return MK[kind];
+}
+function marker(kind, extra) {
+  const freqs = codeFor(kind, extra);
+  const p = mkQ.then(() => playCode(freqs)).then(async r => { await sleep(550);   // a clear gap so the Mac never runs two codes together
+    mkTotal++; if (toneAn && r < 0.5) { mkMiss++; beepWarn(true); } else if (r >= 0.5) beepWarn(false);
+    return r;
+  }).catch(() => 0);
+  mkQ = p; return p;
+}
+function beepWarn(on) {
+  let b = $('beepWarn');
+  if (!b) { b = document.createElement('div'); b.id = 'beepWarn'; b.style.cssText = 'position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 64px);z-index:7;background:#b3261e;color:#fff;font-weight:800;padding:10px 14px;border-radius:12px;font-size:16px;text-align:center'; $('tape').append(b); }
+  b.textContent = '🔊 Turn the phone\'s volume ALL the way up — the camera may have missed that beep.';
+  b.hidden = !on;
+}
+// beep check on the "start the Pocket 3" screen: play a test code, see if the phone can hear it
+async function beepCheck() {
+  const el = $('frameWarn'); el.textContent = '🔊 Checking the beeps…';
+  const r = await mkQ.then(() => playCode([HI, LO, MID]));
+  el.textContent = r >= 0.66 ? '✓ Beeps are loud and clear.' : '🔊 Too quiet — turn the phone\'s volume ALL the way up, then tap “Test beeps” again.';
+  return r;
+}
+
+/* ---------- review & submit (one card per audition, every file in upload order) ---------- */
+const fmtT = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+const fmtMB = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + ' MB';
+const fileBase = a => a.fileName ? a.fileName.replace(/[\\/:*?"<>|]+/g, '').slice(0, 90) : [Rev.profile().name, a.project, a.role].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g, '').slice(0, 90);
+const groupFile = g => (g.units.length === 1 ? fileBase(g.units[0]) : g.units.find(u => u.groupFile) ? g.units.find(u => u.groupFile).groupFile.replace(/[\\/:*?"<>|]+/g, '').slice(0, 90) : [Rev.profile().name, g.title].join(' - ').replace(/[\\/:*?"<>|]+/g, '').slice(0, 90));
+const extOf = b => /mpeg|mp3/.test(b.type) ? '.mp3' : /^audio\/(mp4|x-m4a|aac)/.test(b.type) ? '.m4a' : /^audio\/ogg/.test(b.type) ? '.ogg' : /mp4|quicktime/.test(b.type) ? '.mp4' : '.webm';
+let revUrls = [];
+function keptInOrder(u) {
+  const k = (u.kept || []).map((x, i) => Object.assign({}, x, { slot: x.slot != null ? x.slot : i })), by = (a, b) => a.slot - b.slot;
+  if (u.korder && u.korder.length === k.length && k.every(x => u.korder.includes(x.vid))) return u.korder.map(v => k.find(x => x.vid === v));   // your own order from Review
+  const sl = k.filter(x => x.kind === 'slate').sort(by), sc = k.filter(x => x.kind !== 'slate').sort(by);
+  return u.slate === 'tail' ? sc.concat(sl) : sl.concat(sc);
+}
+/* ---------- "oh no, I slated in the take slot": spot it and fix it before you ever see the edit ---------- */
+// Where (and how well) the slate words show up in a keeper: best in-order match of your slate text inside what was heard.
+function slateHit(u, k) {
+  const target = wordsN(sayable(u.slateText || '')), heard = k.tx || [];
+  if (target.length < 3 || !heard.length) return { score: 0, at: -1 };
+  let best = { score: 0, at: -1 }; const win = target.length + 6;
+  for (let i = 0; i < heard.length; i++) {
+    if (!target.slice(0, 4).some(w => closeM(w, heard[i]) > 0)) continue;          // a window has to start on one of the first slate words
+    const m = matchScore(target, heard.slice(i, i + win));
+    if (m.score > best.score + 0.04) best = { score: m.score, at: i };
+  }
+  return best;
+}
+// When did you start saying word #n of this clip? (heard time, pulled back to the start of that burst of talking)
+function speechStartAt(k, n) {
+  const w = (k.wt || []).find(x => x.n > n); if (!w) return null;
+  const heardAt = w.s - 0.5, segs = (k.sp || []).filter(x => x[0] <= heardAt + 0.3);
+  const seg = segs.length ? segs[segs.length - 1] : null;
+  let st = seg && heardAt - seg[1] < 1.5 ? seg[0] : heardAt - 0.6;
+  // walk back over talking that runs straight into it (slate lines are one breath or two)
+  for (let i = (k.sp || []).indexOf(seg) - 1; seg && i >= 0; i--) { const p = k.sp[i]; if (st - p[1] < 0.6 && heardAt - p[0] < 12) st = p[0]; else break; }
+  return Math.max(0, st);
+}
+const isSharpDefault = k => k.kind === 'slate';
+function fixMixups(u) {
+  const ks = u.kept || [], sig = ks.map(k => k.vid + ':' + k.kind).join('|');
+  if (!ks.length || u.mixSig === sig) return null;                    // already checked this exact set (and respects your own changes)
+  const before = JSON.stringify(ks.map(k => ({ vid: k.vid, kind: k.kind, slot: k.slot, start: k.start || null, cut: k.cut || null })));
+  let note = null;
+  const sl = ks.filter(k => k.kind === 'slate'), sc = ks.filter(k => k.kind !== 'slate');
+  if (u.slate !== 'none' && !u.isSlate && sl.length === 1 && sc.length && u.manualKinds !== sig) {   // never second-guess a swap you made yourself
+    const S = sl[0], hs = slateHit(u, S), cand = sc.map(k => ({ k, h: slateHit(u, k) })).sort((a, b) => b.h.score - a.h.score)[0];
+    if (cand && cand.h.score >= 0.5 && hs.score < 0.35 && (S.tx || []).length + (S.dur || 0) > 0) {
+      const T = cand.k; S.kind = 'scene'; T.kind = 'slate'; const z = S.slot; S.slot = T.slot; T.slot = z; delete u.korder;
+      note = 'Your slate and your take were filmed in each other’s spots — I swapped them back';
+    }
+  }
+  // any slate with dead time before you start slating (walking to your mark, reframing): start it just before you speak
+  ks.filter(k => k.kind === 'slate').forEach(k => {
+    const h = slateHit(u, k); if (h.score < 0.5) return;
+    const st = speechStartAt(k, h.at); if (st == null) return;
+    const from = Math.max(0, st - 1.3);
+    if (from > 2.5 && (!k.cut || from < k.cut - 1.5)) { k.start = +from.toFixed(2); note = (note ? note + ' and' : 'I') + ` trimmed ${fmtT(from)} of setup off the front of the slate`; }
+    // and the dead air after it (a slate that ended on a long pause instead of “that's a keeper”)
+    const nT = wordsN(sayable(u.slateText || '')).length, lastW = (k.wt || []).find(x => x.n >= h.at + Math.round(nT * h.score));
+    if (lastW) {
+      const seg = (k.sp || []).find(x => x[0] <= lastW.s && x[1] >= lastW.s - 1.2) || (k.sp || []).filter(x => x[1] <= lastW.s).slice(-1)[0];
+      const end = +(((seg ? seg[1] : lastW.s - 0.3)) + 1.0).toFixed(2), have = k.cut || k.dur || 0;
+      if (have && end < have - 1.5 && end > (k.start || 0) + 1.5) k.cut = end;
+    }
+  });
+  u.mixSig = ks.map(k => k.vid + ':' + k.kind).join('|');
+  if (note) { u.autoNote = note + '.'; u.autoUndo = before; } 
+  return note;
+}
+function undoAutoFix(u) {
+  if (!u.autoUndo) return; const was = JSON.parse(u.autoUndo);
+  (u.kept || []).forEach(k => { const w = was.find(x => x.vid === k.vid); if (w) { k.kind = w.kind; k.slot = w.slot; if (w.start) k.start = w.start; else delete k.start; k.cut = w.cut; } });
+  delete u.korder; u.autoNote = null; u.autoUndo = null; u.mixSig = (u.kept || []).map(k => k.vid + ':' + k.kind).join('|');
+}
+
+/* ---------- second listen: find "that's a keeper" ON THE TAPE and cut just before it ---------- */
+// Live listening can miss a call (or you tapped ■ and said it anyway). Before editing, every keeper's last 25 s is
+// played back to the on-phone recognizer; if it hears the call, the cut goes right before the first word of it.
+const CALLW = /^(keeper|keepers|keep|cut|cutt?ing)$/;
+const LEADW = new Set(['thats', 'that', 'its', 'it', 'is', 'a', 'there', 'okay', 'ok', 'yeah', 'and', 'alright', 'oh', 'whats', 'what', 'so', 'now', 'all', 'right', 'not', 'definitely', 'totally']);
+function findCall(ws, sidesTxt) {
+  const n = ws.map(x => String(x.w).toLowerCase().replace(/[^a-z]/g, '')), inSides = w => (' ' + words(sidesTxt || '').join(' ') + ' ').includes(' ' + w + ' ');
+  for (let i = n.length - 1; i >= 0; i--) {
+    const isCall = /^keep/.test(n[i]) && (n[i] !== 'keep' || /^(it|that|this)$/.test(n[i + 1] || '')) || (n[i] === 'cut' && /^(and|thats|cut)$/.test(n[i - 1] || '')) || (n[i] === 'scene' && n[i - 1] === 'end');
+    if (!isCall || inSides(n[i])) continue;
+    let j = i; while (j > 0 && LEADW.has(n[j - 1]) && ws[i].t - ws[j - 1].t < 1.6) j--;
+    return { at: ws[j].t, said: n.slice(j, i + 1).join(' ') };
+  }
+  return null;
+}
+async function scanKeeper(u, k, blob) {
+  if (k.scanned || Voice.state !== 'ready' || !blob) return;
+  try {
+    let pcm, from;
+    try {
+      const ab = await blob.arrayBuffer(), buf = await audioCtx().decodeAudioData(ab);
+      const dur = buf.duration; from = Math.max(0, dur - 25); const len = Math.ceil((dur - from) * 16000);
+      const oc = new OfflineAudioContext(1, len, 16000), src = oc.createBufferSource(); src.buffer = buf; src.connect(oc.destination); src.start(0, from);
+      pcm = (await oc.startRendering()).getChannelData(0);
+    } catch (e) {                                   // iPhone couldn't decode it directly: let the editor pull the audio out
+      from = Math.max(0, (k.dur || 0) - 25);
+      pcm = await Editor.pcm(blob, from); if (!pcm) { k.scanNote = 'no audio'; return; }
+    }
+    let pk = 0; for (let i = 0; i < pcm.length; i += 4) pk = Math.max(pk, Math.abs(pcm[i]));         // same lift the live listener gets
+    const g = pk > 0 ? Math.min(30, 0.6 / pk) : 1, out = new Float32Array(pcm.length); for (let i = 0; i < pcm.length; i++) out[i] = pcm[i] * g;
+    const ws = await Voice.scan(out, from); if (!ws) return;
+    k.heardEnd = ws.map(x => x.w).join(' ').slice(-160);
+    const c = findCall(ws, (u.sides || '') + ' ' + (u.slateText || ''));
+    if (c) {
+      // the recognizer reports a word ~0.5 s after it starts: walk back to where the sound of the call actually begins
+      const fr = []; for (let i = 0; i + 800 <= pcm.length; i += 800) { let q = 0; for (let j = i; j < i + 800; j++) q += pcm[j] * pcm[j]; fr.push(Math.sqrt(q / 800)); }
+      const fl = fr.slice().sort((x, y) => x - y)[Math.floor(fr.length * 0.2)] || 0, on = Math.max(fl * 3, 1e-5);
+      let i = Math.min(fr.length - 1, Math.round((c.at - from) / 0.05)), lim = i - 30, quiet = 0, onset = i;
+      while (i > lim && i > 0 && fr[i] < on) i--;                            // back to the sound of the word
+      for (; i > lim && i > 0; i--) { if (fr[i] >= on) { onset = i; quiet = 0; } else if (++quiet >= 6) break; }
+      const cut = +(from + onset * 0.05 - 0.15).toFixed(2);
+      if (cut > (k.start || 0) + 1) { k.cut = k.cut ? Math.min(k.cut, cut) : cut; k.callSaid = c.said; }
+    }
+    k.scanned = true;
+  } catch (e) { console.warn('keeper scan', e); }
+}
+
+// The editor runs in its own worker (ffmpeg); it's closed after each audition so the phone gets its memory back.
+const Editor = {
+  w: null, n: 0, cbs: new Map(), onp: null,
+  worker() {
+    if (this.w) return this.w;
+    this.w = new Worker('asr/ffmpeg-worker.js');
+    this.w.onmessage = e => { const m = e.data; if (m.type === 'progress') { this.onp && this.onp(m.p); return; } const f = this.cbs.get(m.id); if (f) { this.cbs.delete(m.id); f(m); } };
+    this.w.onerror = e => { this.cbs.forEach(f => f({ type: 'fail', msg: (e && e.message) || 'editor crashed' })); this.cbs.clear(); try { this.w.terminate(); } catch (x) {} this.w = null; };
+    return this.w;
+  },
+  async pcm(blob, from) {                          // 16 kHz mono audio of a clip from `from` seconds to the end
+    if (!window.Worker || !window.WebAssembly) return null;
+    const data = await blob.arrayBuffer(), id = ++this.n, ext = /mp4|quicktime/.test(blob.type) ? 'mp4' : 'webm';
+    return new Promise(ok => { this.cbs.set(id, m => ok(m.type === 'pcm' ? new Float32Array(m.data) : null)); this.worker().postMessage({ type: 'pcm', id, ext, from: from || 0, data }, [data]); });
+  },
+  async edit(clips, maxMB, onp, audio) {
+    if (!window.Worker || !window.WebAssembly) return { type: 'fail', msg: 'no worker' };
+    const id = ++this.n, ext = /mp4|quicktime/.test(clips[0].blob.type) ? 'mp4' : /ogg/.test(clips[0].blob.type) ? 'ogg' : 'webm';
+    const data = await Promise.all(clips.map(c => c.blob.arrayBuffer())); this.onp = onp;
+    return new Promise(ok => { this.cbs.set(id, ok); this.worker().postMessage({ type: 'edit', id, ext, audio: !!audio, maxBytes: maxMB * 1048576, clips: clips.map((c, i) => ({ data: data[i], start: c.start || 0, end: c.end || null, sharp: !!c.sharp })) }, data); });
+  },
+  close() { if (this.w) { try { this.w.terminate(); } catch (e) {} this.w = null; } },
+  // download the editor once in the background (so editing works offline later)
+  async warm() { try { const c = await caches.open('editor-ffmpeg-v1'); for (const p of ['asr/ff/core.part0', 'asr/ff/core.part1', 'asr/ff/core.part2', 'asr/ff/core.part3']) { if (!(await c.match(p))) { const r = await fetch(p, { cache: 'no-store' }); if (r.ok) await c.put(p, r); } } } catch (e) {} }
+};
+// one keeper → one or more pieces of it (a stepped slate loses the walk between marks)
+function pushRanges(clips, c, gaps) {
+  if (!gaps || !gaps.length) { clips.push(c); return; }
+  let cur = c.start || 0;
+  gaps.slice().sort((x, y) => x[0] - y[0]).forEach(([a, b]) => { if (c.end != null && a >= c.end) return; if (a - cur > 0.4) clips.push(Object.assign({}, c, { start: cur, end: a })); cur = Math.max(cur, b); });
+  if (c.end == null || c.end - cur > 0.4) clips.push(Object.assign({}, c, { start: cur, end: c.end }));
+}
+async function editGroup(g) {
+  const box = $('reviewList');
+  box.innerHTML = `<div class="card"><h3>Editing ${esc(g.title)}…</h3><p class="dim small" id="eLine"></p><div class="bar"><i id="eBar"></i></div><p id="eMsg" class="small"></p><div id="eOut" hidden></div><button id="eBtn" hidden></button></div>`;
+  const jobs = [];
+  if (g.delivery === 'separate' || g.units.length === 1) g.units.filter(u => u.status === 'shot').forEach(u => jobs.push({ units: [u], name: fileBase(u), maxMB: u.maxMB }));
+  else if (g.units.some(u => u.status === 'shot')) jobs.push({ units: g.units.filter(u => u.kept && u.kept.length).sort((x, y) => (y.isSlate ? 1 : 0) - (x.isSlate ? 1 : 0)), name: groupFile(g), maxMB: Math.min(...g.units.map(u => u.maxMB || 100)) });
+  let ok = 0;
+  { const todo = []; jobs.forEach(job => job.units.forEach(u => (u.kept || []).forEach(k => { if (!k.scanned) todo.push([u, k]); })));
+    if (todo.length && Voice.state === 'ready') { $('eLine').textContent = 'Finding your “that’s a keeper” calls…'; for (const [u, k] of todo) { const r = await getVid(k.vid).catch(() => null); await scanKeeper(u, k, r && r.blob); } saveAll(); } }
+  jobs.forEach(job => job.units.forEach(u => fixMixups(u))); saveAll();
+  for (let j = 0; j < jobs.length; j++) {
+    const job = jobs[j], clips = [];
+    $('eLine').textContent = `File ${j + 1} of ${jobs.length}: ${job.name} — joining keepers, trimming your keeper calls, fitting under ${job.maxMB} MB. Plays through once; change for the next one meanwhile.`;
+    for (const u of job.units) for (const k of keptInOrder(u)) { const rec = await getVid(k.vid).catch(() => null); if (rec && rec.blob) pushRanges(clips, { blob: rec.blob, start: k.start || 0, end: (k.cut && rec.cut ? Math.min(k.cut, rec.cut) : k.cut || rec.cut) || null, sharp: !u.audio && (k.sharp != null ? k.sharp : isSharpDefault(k)) }, k.gaps); }
+    const audioJob = job.units.some(u => u.audio);
+    if (clips.some(c => c.sharp)) $('eLine').textContent += ' Sharpening your slate ✨ — a few minutes; tap ✨ off in Review for an instant edit.';
+    if (!clips.length) continue;
+    let out = null;
+    // join + trim WITHOUT re-encoding: a normal MP4 with a real timeline (fixes frozen picture / "Live Broadcast")
+    const bar = p => { $('eBar').style.width = Math.round(Math.max(0, Math.min(1, p)) * 100) + '%'; };
+    let r = await Editor.edit(clips, job.maxMB, bar, audioJob).catch(e => ({ type: 'fail', msg: e.message }));
+    if (r.type !== 'done' && audioJob) { console.warn('audio edit failed:', r.msg); $('eMsg').textContent = 'The audio edit hit a problem — your keepers are still saved; tap “Finish the edit” in Review to try again.'; continue; }
+    if (r.type !== 'done' && clips.some(c => c.sharp)) {             // sharpening ran out of room on the phone: same edit, unsharpened
+      console.warn('sharpen pass failed, retrying plain:', r.msg); Editor.close(); $('eMsg').textContent = 'Finishing without sharpening…';
+      clips.forEach(c => c.sharp = false); r = await Editor.edit(clips, job.maxMB, bar).catch(e => ({ type: 'fail', msg: e.message }));
+    }
+    if (r.type === 'done' && r.data && r.data.byteLength > 1000) { out = new Blob([r.data], { type: r.mime }); $('eMsg').textContent = fmtMB(out.size) + ' · ' + fmtT(r.dur || 0); }
+    else { console.warn('editor fell back:', r.msg); $('eMsg').textContent = 'Using the backup editor…'; out = await runExport(clips, job.maxMB, $('eBtn'), document.createElement('div'), $('eBar'), $('eMsg'), $('eOut'), job.name, true); }
+    if (!out) continue;
+    const id = 'final-' + job.units[0].id + '-' + Date.now();
+    await putVid({ id, aid: job.units[0].id, kind: 'final', name: job.name, title: g.title, part: job.units.map(u => u.partLabel).filter(Boolean).join(' + '), blob: out, at: Date.now() });
+    job.units.forEach(u => { u.finalId = id; u.status = 'taped'; }); saveAll(); ok++;
+  }
+  Editor.close();
+  if (ok < jobs.length) homeMsg('One edit hit a problem — your keepers are still saved. Open Review & submit and tap “Finish the edit” to try again.');
+}
+async function openReview() {
+  show('review'); revUrls.forEach(u => URL.revokeObjectURL(u)); revUrls = [];
+  const box = $('reviewList'); box.textContent = '';
+  const list = groups().filter(g => ['taped', 'filmed', 'shot'].includes(g.status) || (g.status === 'partial' && g.units.some(u => u.status === 'shot' || u.status === 'taped')));
+  if (!list.length) { box.innerHTML = '<p class="dim">Nothing to review yet.</p>'; return; }
+  for (const g of list) {
+    const c = document.createElement('div'); c.className = 'card'; box.append(c);
+    const h = g.units[0];
+    const head = `<h3>${esc(g.title)}</h3><span class="pill">${esc(dueInfo(g.due).txt)}</span>${h.platform ? `<span class="pill">${esc(h.platform)}</span>` : ''}${g.units.length > 1 ? partsHtml(g) : ''}`;
+    if (g.status === 'approved') { c.innerHTML = head + '<p class="ok-msg">Submitted ✓ — the files stay in 🎞 My tapes.</p>'; continue; }
+    if (g.status === 'filmed') {
+      c.innerHTML = head + `<p class="small">Filmed on the Pocket 3 — your Mac edits this one (put the card in, double-click “Finish Self-Tape”). The finished files land in <b>Revolution › Tapes</b> on your Mac.</p><button class="ghost small">I've submitted it from the Mac</button>`;
+      c.querySelector('button').onclick = () => { markDone(g.units, 'submitted'); saveAll(); openReview(); }; continue;
+    }
+    if (g.status === 'partial') { c.innerHTML = head + `<p class="small">Keepers are saved for ${g.units.filter(u => u.status !== 'todo').map(u => esc(u.partLabel || 'part')).join(', ')}. Film the rest (it's in your queue) and the full edit appears here.</p>`; continue; }
+    if (g.units.some(u => u.status === 'shot')) {
+      c.innerHTML = head + `<p class="small">Your keepers are saved — the edit didn't finish.</p><button class="primary">Finish the edit</button>`;
+      c.querySelector('button').onclick = async () => { await editGroup(g); openReview(); }; continue;
+    }
+    // finished files, in upload order
+    const ids = [...new Set(g.units.map(u => u.finalId).filter(Boolean))], files = [];
+    for (const id of ids) { const r = await getVid(id).catch(() => null); if (r && r.blob) files.push(r); }
+    if (!files.length) { g.units.forEach(u => { if (u.status === 'taped') u.status = u.kept && u.kept.length ? 'shot' : 'todo'; }); saveAll(); continue; }
+    const fobjs = files.map(r => new File([r.blob], r.name + extOf(r.blob), { type: r.blob.type }));
+    const over = files.filter(r => r.blob.size > (h.maxMB || 100) * 1048576).length;
+    let html = head + `<div class="deliv">📦 ${files.length === 1 ? 'One file' : files.length + ' files — upload them one at a time, in this order'}</div>`;
+    files.forEach((r, i) => {
+      const u = URL.createObjectURL(r.blob); revUrls.push(u);
+      const us = g.units.filter(x => x.finalId === ids[i]).sort((x, y) => (y.isSlate && g.delivery !== 'separate' ? 1 : 0) - (x.isSlate && g.delivery !== 'separate' ? 1 : 0) || x.order - y.order);
+      let chips = '';
+      let fixes = '';
+      us.forEach(x => { if (x.autoNote) fixes += `<div class="fixnote">🔀 ${esc(x.autoNote)}<button class="ghost" data-undo="${esc(x.id)}">Undo</button></div>`; });
+      us.forEach(x => { let n = 0; const ko = keptInOrder(x); ko.forEach((k, ki) => { const lab = (us.length > 1 && x.partLabel ? x.partLabel + ' · ' : '') + (k.kind === 'slate' ? 'Slate' : (x.isSlate ? 'Slate' : 'Take ' + (++n))), sh = k.sharp != null ? k.sharp : isSharpDefault(k), d = `data-v="${esc(k.vid)}" data-u="${esc(x.id)}"`;
+        chips += `<span class="keepchip"><button class="kplay" data-play="${esc(k.vid)}">▶ ${esc(lab)}</button>${x.isSlate ? '' : `<button class="kt" data-swap ${d} aria-label="Make this a ${k.kind === 'slate' ? 'take' : 'slate'}">⇄</button>`}${ki ? `<button class="kt" data-up ${d} aria-label="Move earlier">↑</button>` : ''}${x.audio ? '' : `<button class="kt ks${sh ? ' on' : ''}" data-sharp ${d} aria-label="Sharpen">✨</button>`}<button class="kx" data-x="${esc(k.vid)}" data-u="${esc(x.id)}" aria-label="Reshoot ${esc(lab)}">✕</button></span>`; }); });
+      html += `<div class="tapefile"><b>${files.length > 1 ? (i + 1) + '. ' : ''}${esc(fobjs[i].name)}</b>${/^audio/.test(r.blob.type) ? `<audio src="${u}" controls preload="metadata" style="width:100%;margin-top:8px"></audio>` : `<video src="${u}" controls playsinline preload="metadata"></video>`}<div class="small dim">${fmtMB(r.blob.size)} · limit ${h.maxMB} MB</div>
+        ${fixes}<div class="small dim" style="margin-top:6px">In this file, in order — ▶ ${/^audio/.test(r.blob.type) ? 'listen' : 'watch'} · <b>⇄</b> slate ↔ take · <b>↑</b> move earlier${/^audio/.test(r.blob.type) ? '' : ' · <b>✨</b> sharpen'} · <b>✕</b> redo just that one:</div><div class="keeps">${chips}</div><div class="kprev"></div></div>`;
+    });
+    html += `${over ? '<p class="msg small">One file is over the size limit.</p>' : ''}
+      <button class="primary" style="margin-top:10px;width:100%;padding:16px;font-size:18px" data-ok>✓ Approve &amp; submit</button><div class="ok-msg small" hidden style="margin-top:10px"></div>`;
+    c.innerHTML = html;
+    c.querySelectorAll('[data-play]').forEach(b => b.onclick = async () => {
+      const box = b.closest('.tapefile').querySelector('.kprev'), rec = await getVid(b.dataset.play).catch(() => null); if (!rec) return;
+      const u = URL.createObjectURL(rec.blob); revUrls.push(u);
+      box.innerHTML = `<video src="${u}#t=0,${rec.cut || ''}" controls playsinline autoplay></video>`;
+    });
+    c.querySelectorAll('[data-x]').forEach(b => b.onclick = () => reshootKeeper(g, g.units.find(u => u.id === b.dataset.u), b.dataset.x, b.parentElement.querySelector('.kplay').textContent.replace('▶ ', '')));
+    const kfix = (b, fn) => b.onclick = () => { const u = g.units.find(x => x.id === b.dataset.u), k = u && (u.kept || []).find(x => x.vid === b.dataset.v); if (!k) return; fn(u, k); reEdit(g, u); };
+    c.querySelectorAll('[data-swap]').forEach(b => kfix(b, (u, k) => {           // this one's really the slate (or really a take)
+      const was = k.kind; k.kind = was === 'slate' ? 'scene' : 'slate';
+      if (k.kind === 'slate') (u.kept || []).forEach(o => { if (o !== k && o.kind === 'slate') { o.kind = 'scene'; const z = o.slot; o.slot = k.slot; k.slot = z; } });
+      delete k.start; delete u.korder; u.mixSig = null; u.autoNote = null; u.autoUndo = null;   // re-check: a new slate gets its dead time trimmed
+      u.manualKinds = (u.kept || []).map(o => o.vid + ':' + o.kind).join('|');
+    }));
+    c.querySelectorAll('[data-up]').forEach(b => kfix(b, (u, k) => { const o = keptInOrder(u).map(x => x.vid), i = o.indexOf(k.vid); if (i > 0) { [o[i - 1], o[i]] = [o[i], o[i - 1]]; u.korder = o; } }));
+    c.querySelectorAll('[data-sharp]').forEach(b => kfix(b, (u, k) => { k.sharp = !(k.sharp != null ? k.sharp : isSharpDefault(k)); }));
+    c.querySelectorAll('[data-undo]').forEach(b => b.onclick = () => { const u = g.units.find(x => x.id === b.dataset.undo); if (!u) return; undoAutoFix(u); reEdit(g, u); });
+    const info = c.querySelector('.ok-msg');
+    const note = submissionNote(g, fobjs.map(f => f.name)), ag = agentOf(h);
+    c.querySelector('[data-ok]').onclick = async () => {
+      // 1) files → share sheet ("Save to Files"); 2) note + upload page; 3) done → one-tap email to your agent
+      let shared = false;
+      if (navigator.canShare && navigator.canShare({ files: fobjs })) { try { await navigator.share({ files: fobjs, title: g.title }); shared = true; } catch (e) {} }
+      else { fobjs.forEach((f, i) => { const l = document.createElement('a'); l.href = revUrls[revUrls.length - files.length + i]; l.download = f.name; l.click(); }); shared = true; }
+      info.hidden = false;
+      info.innerHTML = `<div style="font-weight:800;font-size:16px;margin-bottom:6px">${shared ? '✓ Files saved.' : 'Tap ✓ Approve again to save the files.'} Two taps left:</div>
+        <label class="f" style="margin-top:4px">Note for casting (copied when you tap below — edit it if you like)</label><textarea class="subnote" style="min-height:90px">${esc(note)}</textarea>
+        <button class="primary" data-up style="margin-top:8px;width:100%">📋 Copy note &amp; open the upload page</button>
+        <p class="small" style="margin:8px 0 0">${files.length > 1 ? '<b>Upload one at a time, in this order:</b><br>' + fobjs.map((f, i) => (i + 1) + '. ' + esc(f.name)).join('<br>') : 'Upload <b>' + esc(fobjs[0].name) + '</b>'} — from <b>Files</b> (where you just saved them), paste the note, submit.</p>
+        <button class="primary" data-done style="margin-top:10px;width:100%">✓ It's submitted${ag.email ? ' — email ' + esc(ag.name || 'my agent') : ''}</button>
+        <p class="small dim" style="margin-top:8px">Saving tip: in the share sheet pick <b>Save to Files</b> › iCloud Drive › <b>Revolution › Tapes</b> (make it once — iPhone remembers it, and it lands on your Mac too).</p>`;
+      info.querySelector('[data-up]').onclick = async () => {
+        const txt = info.querySelector('.subnote').value; try { await navigator.clipboard.writeText(txt); } catch (e) {}
+        if (h.uploadUrl) window.open(h.uploadUrl, '_blank');
+        info.querySelector('[data-up]').textContent = '✓ Note copied — upload page opened';
+      };
+      info.querySelector('[data-done]').onclick = () => {
+        markDone(g.units, 'submitted'); saveAll();
+        if (ag.email) location.href = agentMailto(g, ag);
+        setTimeout(openReview, 600);
+      };
+    };
+  }
+  if (!groups().length && finishedGroups().length) box.insertAdjacentHTML('afterbegin', `<div class="big-done">FINALLY! You're finished.<br>Go live life away from all this now.<br>Thank you. 🎉</div>`);
+}
+
+/* ---------- notes for casting & your agent (rotating, lightly personalized) ---------- */
+function auditionBits(g) {
+  const h = g.units[0], t = (g.title || '').split(/\s+[—–-]\s+/);
+  const casting = h.castingName || ((h.source || '').match(/\(([^)]+)\)/) || [])[1] || '';
+  return { project: (t[0] || h.project || 'this project').replace(/^the\s+/i, ''), role: t[1] || h.role || 'this role', casting: casting || 'your team' };
+}
+const NOTES = [
+  "Thank you so much for having me read for {role}! I had a great time with this one and hope you enjoy it.",
+  "Thanks for the opportunity to put {role} on tape for {project}. It was a joy to play — I hope it's what you're looking for!",
+  "Thank you, {casting}, for letting me take a swing at {role}. Really fun material — I appreciate you considering me.",
+  "So glad to get a crack at {role}. Thank you for the opportunity, and I hope you have a great rest of your week!",
+  "Thank you for thinking of me for {project}! I loved finding {role} — happy to adjust anything if you'd like a different take.",
+  "Thanks so much for the audition! {role} was a blast to dig into. I appreciate your time and consideration.",
+  "Grateful for the chance to read for {role} in {project}. Thank you for your time — I'd love to bring this to set.",
+  "Thank you for the opportunity! I had fun with {role} and would be thrilled to be part of {project}.",
+  "Thanks for having me in for {role}. Great writing — it was easy to play. Wishing you a smooth rest of casting!",
+  "Thank you, {casting}! I appreciate the chance to audition for {project}. Happy to send any adjustments you need.",
+  "It was a pleasure putting {role} on tape. Thank you for considering me for {project}!",
+  "Thank you for the chance to play {role}! I'm a quick study and easy to direct — would love to work together.",
+  "Many thanks for the audition for {project}. I really enjoyed {role} and appreciate your consideration.",
+  "Thanks so much for including me! {role} was a lot of fun. Hope it brings a smile.",
+  "Thank you for having me read for {project}. I'm Chicago-local and flexible — happy to make anything work.",
+  "Really appreciate the opportunity to audition for {role}. Thank you for your time, {casting}!",
+  "Thank you! I had a great time with {role} and would love the chance to bring him to life in {project}.",
+  "Thanks for the audition — this one was a joy. I appreciate you considering me for {role}.",
+  "Thank you for the opportunity to read for {project}. Glad to provide a callback read or alternate take anytime.",
+  "Thanks so much for having me! {role} was right up my alley — hope you enjoy the tape.",
+  "Thank you, {casting}, for the chance to play {role}. I appreciate all you do and hope to work together soon.",
+  "Grateful to be considered for {project}! Thank you for your time and for the fun material.",
+  "Thank you for the audition for {role}. I had a great time and would be thrilled to join the team.",
+  "Thanks for letting me read for {project}. I enjoyed every minute of {role} — thank you for considering me!",
+  "Thank you so much for the opportunity! Wishing you all the best with {project} and the rest of casting.",
+  "Thanks for having me audition for {role}. Easy-going, prepared and ready to play — would love to be a part of it.",
+  "Thank you for considering me for {role}! It was a fun one to tape. I appreciate your time.",
+  "Thanks so much, {casting}! {role} was a treat to play. Hope to see you in the room soon.",
+  "I appreciate the chance to audition for {project}. Thank you — and thanks for the great sides!",
+  "Thank you for the opportunity to read for {role}. I hope you enjoy it as much as I enjoyed taping it!"
+];
+function submissionNote(g, names) {
+  const b = auditionBits(g), i = store.get('st3.noteI', 0) % NOTES.length; store.set('st3.noteI', i + 1);
+  let s = NOTES[i].replace(/\{(\w+)\}/g, (m, k) => b[k] || '');
+  const d = g.units.map(u => u.noteDetail).find(Boolean); if (d) s += ' ' + d.trim();
+  if (names.length > 1) s += ' Files are uploaded in the order you asked: ' + names.map(n => n.replace(/\.(mp4|webm)$/, '')).join(', ') + '.';
+  return s;
+}
+function agentOf(h) {
+  if (h.agentEmail) return { email: h.agentEmail, name: (h.agentName || '').split(/\s+/)[0] };
+  const s = (h.source || '') + ' ' + (h.agentName || '');
+  const ag = Rev.agencyFor(s); if (ag && ag.email) return { email: ag.email, name: ag.contact || '' };
+  return { email: '', name: '' };
+}
+const AGENT_MAIL = [
+  "Hi {name},\n\nJust a quick note that my tape for {role} ({project}) is submitted. Thank you so much for sending this my way!",
+  "Hi {name},\n\nDone and done — {role} for {project} is in. Thanks as always for the opportunity!",
+  "Hi {name},\n\n{project} — {role} is submitted and all set. I really appreciate you thinking of me for this one!",
+  "Hi {name},\n\nMy self-tape for {role} in {project} is uploaded and submitted. Thank you for the great opportunity!",
+  "Hi {name},\n\nHappy to report {role} ({project}) is submitted. Thanks again — fingers crossed!",
+  "Hi {name},\n\nAll submitted for {project} ({role}). Thank you for all you do!"
+];
+function agentMailto(g, ag) {
+  const b = Object.assign(auditionBits(g), { name: ag.name || 'there' }), i = store.get('st3.mailI', 0) % AGENT_MAIL.length; store.set('st3.mailI', i + 1);
+  const body = AGENT_MAIL[i].replace(/\{(\w+)\}/g, (m, k) => b[k] || '') + '\n\n' + (Rev.profile().signOff || 'Best,') + '\n' + Rev.profile().name;
+  return 'mailto:' + ag.email + '?subject=' + encodeURIComponent('Submitted: ' + b.project + ' — ' + b.role) + '&body=' + encodeURIComponent(body);
+}
+
+// Any change in Review rebuilds the edit right away (joining is quick; sharpening adds a minute or two)
+async function reEdit(g, u) {
+  const fid = u.finalId;
+  if (fid) { await delVid(fid).catch(() => {}); g.units.forEach(x => { if (x.finalId === fid) { x.finalId = null; x.status = x.kept && x.kept.length ? 'shot' : 'todo'; } }); }
+  saveAll(); show('review'); await editGroup(g); openReview();
+}
+// ✕ on one keeper: only that piece goes back in the queue; everything else stays and the edit is rebuilt around the new one
+async function reshootKeeper(g, u, vid, label) {
+  if (!u) return;
+  if (!confirm(`Reshoot just “${label}” of ${g.title}?\n\nOnly that goes back in your queue. Everything else is kept, and the new one drops into the same spot in the edit.`)) return;
+  const k = keptInOrder(u).find(x => x.vid === vid); if (!k) return;
+  const fid = u.finalId;
+  u.holes = (u.holes || []).concat([{ kind: k.kind, slot: k.slot }]);
+  u.kept = (u.kept || []).filter(x => x.vid !== vid);
+  await delVid(vid).catch(() => {});
+  if (fid) { await delVid(fid).catch(() => {}); g.units.forEach(x => { if (x.finalId === fid) { x.finalId = null; if (x !== u) x.status = x.kept && x.kept.length ? 'shot' : 'todo'; } }); }
+  u.finalId = null; u.status = 'todo';
+  nowKey = g.key; store.set('st3.now', nowKey); skipped.delete(g.key); saveSkip(); saveAll();
+  renderToday(); show('today');
+}
+
+/* ---------- My tapes: nothing is ever thrown away unless you say so ---------- */
+async function openTapes() {
+  show('tapes'); revUrls.forEach(u => URL.revokeObjectURL(u)); revUrls = [];
+  const box = $('tapesList'); box.textContent = 'Loading…';
+  let all = []; try { all = await allVids(); } catch (e) {}
+  try { const est = await navigator.storage.estimate(); const p = navigator.storage.persisted ? await navigator.storage.persisted() : false; $('storeLine').textContent = `Using ${fmtMB(est.usage || 0)} of the space this app may use${p ? ' · protected from automatic clean-up ✓' : ''}.`; } catch (e) {}
+  box.textContent = '';
+  if (!all.length) { box.innerHTML = '<p class="dim">No tapes on this phone yet.</p>'; return; }
+  const byT = new Map(); all.sort((a, b) => b.at - a.at).forEach(r => { const k = (r.title || 'Other') + '|' + new Date(r.at).toDateString(); if (!byT.has(k)) byT.set(k, []); byT.get(k).push(r); });
+  for (const [k, rs] of byT) {
+    const c = document.createElement('div'); c.className = 'card'; box.append(c);
+    const [title, day] = k.split('|');
+    c.innerHTML = `<h3>${esc(title)}</h3><span class="pill">${esc(new Date(day).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }))}</span>`;
+    rs.sort((a, b) => (a.kind === 'final' ? 0 : 1) - (b.kind === 'final' ? 0 : 1) || a.at - b.at).forEach(r => {
+      const d = document.createElement('div'); d.className = 'tapefile';
+      d.innerHTML = `<b>${r.kind === 'final' ? '🎞 Finished: ' : '✓ Keeper: '}${esc(r.name || r.id)}</b><div class="small dim">${esc(r.part || '')} · ${fmtMB(r.blob.size)} · ${new Date(r.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</div>
+        <div class="row" style="margin-top:6px"><button class="small" data-a="play">▶ Watch</button><button class="small" data-a="save">⤓ Save</button><span class="grow"></span><button class="ghost small" data-a="del">Delete</button></div>`;
+      d.querySelector('[data-a=play]').onclick = () => { if (d.querySelector('video')) return; const u = URL.createObjectURL(r.blob); revUrls.push(u); d.insertAdjacentHTML('beforeend', `<video src="${u}" controls playsinline autoplay></video>`); };
+      d.querySelector('[data-a=save]').onclick = async () => { const f = new File([r.blob], (r.name || 'tape') + extOf(r.blob), { type: r.blob.type }); if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) {} } else { const l = document.createElement('a'); l.href = URL.createObjectURL(r.blob); l.download = f.name; l.click(); } };
+      d.querySelector('[data-a=del]').onclick = async () => { if (!confirm('Delete “' + (r.name || 'this tape') + '” from the phone for good?')) return; await delVid(r.id); auds.forEach(a => { if (a.kept) a.kept = a.kept.filter(x => x.vid !== r.id); }); saveAll(); openTapes(); };
+      c.append(d);
+    });
+  }
+}
+$('reviewBack').onclick = () => { renderToday(); show('today'); };
+
+/* ================= export engine: join clips, fit a size target ================= */
+async function runExport(clips, maxMB, btn, barBox, bar, msg, out, name, returnBlob) {
+  btn.disabled = true; barBox.hidden = false; bar.style.width = '0'; out.textContent = ''; msg.textContent = 'Preparing…';
+  const v = $('xv'), cv = $('cv'), g = cv.getContext('2d');
+  try {
+    const ctx = audioCtx();
+    // measure clips
+    for (const c of clips) {
+      c.url = URL.createObjectURL(c.blob); v.src = c.url; v.muted = true;
+      await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error('A clip could not be opened.')); });
+      if (!isFinite(v.duration)) { v.currentTime = 1e7; await new Promise(ok => v.ontimeupdate = () => { v.ontimeupdate = null; ok(); }); }
+      c.w = v.videoWidth; c.h = v.videoHeight; c.dur = v.duration; if (c.end == null || c.end > c.dur) c.end = c.dur; c.start = Math.max(0, c.start || 0);
+    }
+    const total = clips.reduce((s, c) => s + (c.end - c.start), 0);
+    const W0 = clips[0].w || 1280, H0 = clips[0].h || 720, land = W0 >= H0;
+    const long = Math.min(1280, Math.max(W0, H0)), short = Math.round(long * 9 / 16 / 2) * 2;
+    cv.width = land ? long : short; cv.height = land ? short : long;
+    const budget = maxMB * 8 * 1048576 * 0.88;                // leave headroom: browser encoders overshoot
+    const abr = 96000, vbr = Math.max(250000, Math.min(5e6, budget / total - abr));
+    const mime = pickMime(); if (!mime) throw new Error('This browser cannot encode video.');
+    if (!v._src) { v._src = ctx.createMediaElementSource(v); v._dst = ctx.createMediaStreamDestination(); v._src.connect(v._dst); }
+    const outStream = new MediaStream([cv.captureStream(30).getVideoTracks()[0], v._dst.stream.getAudioTracks()[0]]);
+    const rec = new MediaRecorder(outStream, { mimeType: mime, videoBitsPerSecond: Math.round(vbr), audioBitsPerSecond: abr });
+    const parts = []; rec.ondataavailable = e => e.data && e.data.size && parts.push(e.data);
+    let done = 0, running = true;
+    const paint = () => { if (!running) return; const sw = v.videoWidth, sh = v.videoHeight; if (sw) { const k = Math.max(cv.width / sw, cv.height / sh), dw = sw * k, dh = sh * k; g.drawImage(v, (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh); } requestAnimationFrame(paint); };
+    v.muted = false; v.volume = 1;
+    for (let n = 0; n < clips.length; n++) {
+      const c = clips[n]; msg.textContent = `Rendering piece ${n + 1} of ${clips.length} (plays in real time, keep this screen open)…`;
+      if (v.src !== c.url) { v.src = c.url; await new Promise(ok => v.onloadedmetadata = ok); }
+      v.currentTime = c.start; await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 1500); });
+      g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height); paint();
+      await v.play();
+      if (rec.state === 'inactive') rec.start(1000); else rec.resume();
+      await new Promise(ok => { const tick = () => { const p = (done + Math.max(0, v.currentTime - c.start)) / total; bar.style.width = Math.min(100, p * 100) + '%'; if (v.currentTime >= c.end - 0.03 || v.ended) { ok(); } else setTimeout(tick, 40); }; tick(); });
+      if (rec.state === 'recording') rec.pause(); v.pause(); done += c.end - c.start;
+    }
+    running = false;
+    const blob = await new Promise(ok => { rec.onstop = () => ok(new Blob(parts, { type: mime.split(';')[0] })); rec.stop(); });
+    clips.forEach(c => URL.revokeObjectURL(c.url)); v.removeAttribute('src');
+    bar.style.width = '100%';
+    const over = blob.size > maxMB * 1048576;
+    if (returnBlob) { btn.disabled = false; msg.textContent = fmtMB(blob.size) + (over ? ' (over the limit)' : ''); return blob; }
+    offerFile(blob, name, out, msg, fmtT(total) + (over ? ' — still over the limit; export again with a lower target' : ''));
+  } catch (e) { msg.innerHTML = `<span class="msg" style="display:block">${esc(e.message || e)}</span>`; }
+  btn.disabled = false;
+}
+
+function offerFile(blob, name, box, msgEl, note) {
+  const ext = extOf(blob), file = new File([blob], name + ext, { type: blob.type });
+  const u = URL.createObjectURL(blob); box.textContent = '';
+  const v = document.createElement('video'); v.src = u; v.controls = true; v.playsInline = true; v.style.cssText = 'width:100%;border-radius:12px;background:#000;margin-top:8px';
+  const row = document.createElement('div'); row.className = 'row'; row.style.marginTop = '10px';
+  const a = document.createElement('a'); a.href = u; a.download = file.name; a.innerHTML = '<button class="primary">Save file</button>';
+  row.append(a);
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { const s = document.createElement('button'); s.textContent = 'Share / Save to Files'; s.onclick = () => navigator.share({ files: [file], title: file.name }).catch(() => {}); row.append(s); }
+  box.append(v, row);
+  msgEl.innerHTML = `<span class="ok-msg" style="display:block">Ready: <b>${esc(file.name)}</b> · ${fmtMB(blob.size)}${note ? ' · ' + esc(note) : ''}</span>` + (ext === '.webm' && /^video/.test(blob.type) ? '<span class="msg" style="display:block;margin-top:6px">This browser could only make a WebM file. Casting Networks needs MP4/MOV — export from Safari on your iPhone or Mac instead.</span>' : '');
+}
+
+
+/* ================= raw video → pieces ================= */
+let rawFile = null, rawSegs = [];
+$('rawBack').onclick = () => { renderHome(); show('home'); };
+$('rawPick').onclick = () => $('rawFile').click();
+$('rawFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return; rawFile = f;
+  $('rawBox').hidden = true; $('rOut').textContent = ''; $('rOutMsg').textContent = '';
+  $('rawMsg').textContent = 'Listening through the video for where you speak… (' + fmtMB(f.size) + ')';
+  try {
+    const buf = await audioCtx().decodeAudioData(await f.arrayBuffer());
+    const ch = buf.getChannelData(0), sr = buf.sampleRate, win = Math.round(sr * 0.05), rms = [];
+    for (let i = 0; i + win <= ch.length; i += win) { let s = 0; for (let j = i; j < i + win; j++) s += ch[j] * ch[j]; rms.push(Math.sqrt(s / win)); }
+    rawSegs = { rms, dur: buf.duration };
+    $('rawVid').src = URL.createObjectURL(f); $('rawBox').hidden = false; $('rawMsg').textContent = '';
+    findSegs();
+  } catch (err) { $('rawMsg').innerHTML = `<span class="msg" style="display:block">Could not read the sound in that video (${esc(err.message || err)}). Very long or 4K videos can be too big for the phone — try a 720p/1080p recording.</span>`; }
+};
+$('rGap').onchange = () => findSegs();
+function findSegs() {
+  const { rms, dur } = rawSegs, step = 0.05, gap = +$('rGap').value;
+  const sorted = rms.slice().sort((a, b) => a - b), floor = sorted[Math.floor(sorted.length * 0.2)] || 0.002, peak = sorted[Math.floor(sorted.length * 0.95)] || 0.05;
+  const th = Math.max(floor * 3, floor + (peak - floor) * 0.12, 0.006);
+  const sp = []; let s = -1;
+  rms.forEach((r, i) => { if (r > th) { if (s < 0) s = i; } else if (s >= 0) { if (i - s >= 3) sp.push([s * step, i * step]); s = -1; } });
+  if (s >= 0) sp.push([s * step, rms.length * step]);
+  const merged = []; sp.forEach(x => { const l = merged[merged.length - 1]; if (l && x[0] - l[1] < gap) l[1] = x[1]; else merged.push(x.slice()); });
+  const segs = merged.filter(x => x[1] - x[0] > 0.5).map(x => ({ start: Math.max(0, x[0] - 0.6), end: Math.min(dur, x[1] + 0.9), use: true }));
+  const box = $('segs'); box.textContent = '';
+  if (!segs.length) { box.innerHTML = '<p class="dim">I couldn\'t hear any talking in this video.</p>'; }
+  segs.forEach((g, n) => {
+    const row = document.createElement('div'); row.className = 'seg';
+    row.innerHTML = `<input type="checkbox" checked><div class="grow"><b>Piece ${n + 1}</b> <span class="dim small">${fmtT(g.start)} – ${fmtT(g.end)} (${Math.round(g.end - g.start)} s)</span></div><button class="ghost small">▶ Preview</button>`;
+    row.querySelector('input').onchange = e => g.use = e.target.checked;
+    row.querySelector('button').onclick = () => { const v = $('rawVid'); v.currentTime = g.start; v.play(); const stop = () => { if (v.currentTime >= g.end) { v.pause(); v.removeEventListener('timeupdate', stop); } }; v.addEventListener('timeupdate', stop); };
+    box.append(row);
+  });
+  rawSegs.list = segs;
+  const cut = dur - segs.reduce((s, g) => s + g.end - g.start, 0);
+  $('rawMsg').textContent = `${fmtT(dur)} of video → ${segs.length} piece${segs.length === 1 ? '' : 's'}, ${fmtT(Math.max(0, cut))} of dead air cut.`;
+}
+$('rawGo').onclick = () => {
+  const list = (rawSegs.list || []).filter(g => g.use); if (!list.length) return;
+  $('rawVid').pause();
+  runExport(list.map(g => ({ blob: rawFile, start: g.start, end: g.end })), Math.max(5, +$('rMax').value || 100), $('rawGo'), $('rBarBox'), $('rBar'), $('rOutMsg'), $('rOut'), (rawFile.name.replace(/\.[^.]+$/, '') + ' - edited').slice(0, 90));
+};
+
+
+/* ---------- boot ---------- */
+// Home-screen apps can keep running an old copy for days. Check for a new version on open and whenever the app
+// comes back to the front; when one lands, reload into it (never mid-session).
+const APP_VERSION = 'v1.0 · Dec 6'; window.APP_VERSION = APP_VERSION; window.readFile = readFile;
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const check = () => reg.update().catch(() => {});
+    check(); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); }); setInterval(check, 30 * 60000);
+  }).catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloaded) return; const go = () => { if (run) return setTimeout(go, 5000); reloaded = true; location.reload(); }; go();
+  });
+}
+document.querySelectorAll('.appver').forEach(e => e.textContent = APP_VERSION);
+window.addEventListener('hashchange', () => openFromHash().then(() => { renderToday(); show('today'); }));
+Rev.migrate(APP_VERSION);
+openFromHash().then(() => { if (!Rev.isSetUp()) { Rev.openSetup(); return; } renderToday(); show('today'); syncQueue(); });
+Voice.load();
+setInterval(() => { if (!run && !document.hidden) syncQueue(); }, 15 * 60 * 1000);
+if (typeof window !== 'undefined') window.parseVerdict = parseVerdict;
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+{ "name": "Revolution", "short_name": "Revolution", "start_url": "./index.html", "scope": "./", "display": "standalone",
+  "background_color": "#101320", "theme_color": "#101320", "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }] }
