@@ -220,9 +220,11 @@
     if (checking || !isSetUp()) return; checking = true;
     try {
       if (!RevGmail.ready()) {
-        try { await RevGmail.signIn(!!manual, profile.gmail); }
+        const onToday = !document.getElementById('today').hidden && !root.isRunning();
+        try { await RevGmail.signIn(!!manual, profile.gmail, onToday); }
         catch (e) { line(profile.gmail ? 'Tap ↻ to check Gmail for new auditions' : 'Gmail isn’t connected · <a href="#" id="connNow">connect</a>'); const c = document.getElementById('connNow'); if (c) c.onclick = ev => { ev.preventDefault(); renderConnect(); root.show('setup'); }; checking = false; return; }
       }
+      if (!profile.gmail) { try { profile.gmail = await RevGmail.whoAmI(); saveProfile(); } catch (e) {} }
       line('Checking Gmail…');
       let days = seen.size ? 10 : 21;
       if (LS.get('rev.sig', '') !== sourcesSig()) { ignored.forEach(id => seen.delete(id)); ignored = new Set(); days = 21; }
@@ -338,5 +340,12 @@
     };
   }
 
-  root.Rev = { LS, profile: () => profile, slateDefault, agencyFor, isSetUp, openSetup, renderConnect, check, renderInbox, sidesNeed, menuHtml, wireMenu, migrate, backupNow };
+  // coming back from Google's sign-in page (iPhone/iPad)
+  function afterRedirect() {
+    const r = RevGmail.redirectResult(); if (!r) return false;
+    if (r.ok) return false;                                         // normal start; the first check uses the new key
+    if (r.interactive && isSetUp()) { renderConnect(); root.show('setup'); const m = document.getElementById('gMsg'); if (m && r.error !== 'needs-tap') { m.hidden = false; m.textContent = r.error; } return true; }
+    return false;
+  }
+  root.Rev = { afterRedirect, LS, profile: () => profile, slateDefault, agencyFor, isSetUp, openSetup, renderConnect, check, renderInbox, sidesNeed, menuHtml, wireMenu, migrate, backupNow };
 })(window);

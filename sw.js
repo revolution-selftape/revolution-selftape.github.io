@@ -1,5 +1,5 @@
 // Offline cache for Revolution. Bump VERSION whenever files change (users' data is never in this cache).
-const VERSION = 'rev-v1.2';
+const VERSION = 'rev-v1.3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.png', './rev/parse.js', './rev/gmail.js', './rev/app.js', './guide.html', './start.html', './guide.css',
   './lib/mammoth.browser.min.js', './lib/pdf.min.js', './lib/pdf.worker.min.js', './asr/asr-worker.js', './asr/sherpa-web.js', './asr/sherpa-asr.js', './asr/reader-worker.js', './asr/sherpa-tts.js', './asr/phonemizer.js', './asr/ffmpeg-worker.js', './asr/ff/ffmpeg-core.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

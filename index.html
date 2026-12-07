@@ -2221,7 +2221,7 @@ $('rawGo').onclick = () => {
 /* ---------- boot ---------- */
 // Home-screen apps can keep running an old copy for days. Check for a new version on open and whenever the app
 // comes back to the front; when one lands, reload into it (never mid-session).
-const APP_VERSION = 'v1.2 · Dec 7'; window.APP_VERSION = APP_VERSION; window.readFile = readFile;
+const APP_VERSION = 'v1.3 · Dec 7'; window.APP_VERSION = APP_VERSION; window.readFile = readFile;
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').then(reg => {
     const check = () => reg.update().catch(() => {});
@@ -2235,7 +2235,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 document.querySelectorAll('.appver').forEach(e => e.textContent = APP_VERSION);
 window.addEventListener('hashchange', () => openFromHash().then(() => { renderToday(); show('today'); }));
 Rev.migrate(APP_VERSION);
-openFromHash().then(() => { if (!Rev.isSetUp()) { Rev.openSetup(); return; } renderToday(); show('today'); syncQueue(); });
+openFromHash().then(() => { if (!Rev.isSetUp()) { Rev.openSetup(); return; } if (Rev.afterRedirect()) return; renderToday(); show('today'); syncQueue(); });
 Voice.load();
 setInterval(() => { if (!run && !document.hidden) syncQueue(); }, 15 * 60 * 1000);
 if (typeof window !== 'undefined') window.parseVerdict = parseVerdict;
