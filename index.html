@@ -2221,7 +2221,7 @@ $('rawGo').onclick = () => {
 /* ---------- boot ---------- */
 // Home-screen apps can keep running an old copy for days. Check for a new version on open and whenever the app
 // comes back to the front; when one lands, reload into it (never mid-session).
-const APP_VERSION = 'v1.1 · Dec 7'; window.APP_VERSION = APP_VERSION; window.readFile = readFile;
+const APP_VERSION = 'v1.2 · Dec 7'; window.APP_VERSION = APP_VERSION; window.readFile = readFile;
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').then(reg => {
     const check = () => reg.update().catch(() => {});

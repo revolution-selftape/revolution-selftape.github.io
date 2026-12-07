@@ -84,7 +84,9 @@
     const P = root.RevParse, senders = Object.keys(P.SENDERS).filter(k => P.isOn(profile, k)).reduce((l, k) => l.concat(P.SENDERS[k]), [])
       .concat(...(profile.agencies || []).map(a => a.matches || [a.match].concat(a.also || [])))
       .concat((profile.extraSenders || []));
-    return `newer_than:${days || 10}d -in:sent -in:drafts -in:trash {${[...new Set(senders.filter(Boolean))].map(s => 'from:' + s).join(' ')}}`;
+    // agencies are also found by name, since many send notices through a booking service with its own address
+    const names = (profile.agencies || []).map(a => String(a.name || '').replace(/^the\s+/i, '').replace(/["{}()]/g, '').trim()).filter(n => n.length > 2).map(n => 'from:"' + n + '"');
+    return `newer_than:${days || 10}d -in:sent -in:drafts -in:trash {${[...new Set(senders.filter(Boolean))].map(s => 'from:' + s).concat(names).join(' ')}}`;
   }
   async function fetchNew(profile, seen, days) {
     const ids = []; let page = '';

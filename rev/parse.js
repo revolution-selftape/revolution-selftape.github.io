@@ -134,7 +134,11 @@
   function sourceOf(msg, profile) {
     for (const s of SRC) if (s.from.test(msg.from) && !(s.skipFrom && s.skipFrom.test(msg.from))) return isOn(profile, s.key) ? s : null;
     const from = String(msg.from || '').toLowerCase(), has = m => m && from.includes(String(m).toLowerCase());
-    const ag = (profile.agencies || []).find(a => (a.matches || [a.match].concat(a.also || [])).some(has));
+    const fromName = String(msg.fromName || '').toLowerCase(), replyTo = String(msg.replyTo || '').toLowerCase();
+    const plain = n => String(n || '').toLowerCase().replace(/^the\s+/, '').replace(/\s+(agency|talent|management|models?|inc\.?|llc|ltd\.?)\b.*$/, '').trim();
+    const ag = (profile.agencies || []).find(a => (a.matches || [a.match].concat(a.also || [])).some(has))
+      || (profile.agencies || []).find(a => (a.agents || []).some(x => x.email && replyTo && replyTo.includes(x.email.toLowerCase())))
+      || (profile.agencies || []).find(a => plain(a.name).length > 2 && fromName.includes(plain(a.name)));
     if (ag) return { key: 'agent', name: ag.name, agency: ag };
     if ((profile.extraSenders || []).some(has)) return { key: 'agent', name: msg.fromName || msg.from, agency: null };
     return null;
@@ -210,7 +214,8 @@
     };
     const flags = eligibility(t, profile);
     if (isPhotos && !/\bself[\s-]?tape|video audition|eco ?cast|media request\b/i.test(subj + ' ' + t)) {
-      return { kind: 'photos', item: Object.assign(base, { task: 'photos', role: roles.map(x => x.name).join(' / ') || 'Talent', photoNote: (() => { const m = t.match(/(current digitals?|digitals?|current photos?|headshots?)[\s:]*\(?([^)\n]{3,90}?)\)?(?=\s*https?:|\s*$|\n)/i); return m ? title(m[1]) + ', ' + m[2].replace(/:+/g, '').trim().toLowerCase() : 'Current digitals'; })() }), flags, missing: [], roles };
+      return { kind: 'photos', item: Object.assign(base, { task: 'photos', role: roles.map(x => x.name).join(' / ') || 'Talent', photoNote: (() => { const near = sentences(t).filter(x => /\b(digitals?|photos?|upload)\b/i.test(x) && !/\b(do not|don'?t|no additional)\b/i.test(x)).slice(0, 5).join(' '); const kinds = [[/waist[\s-]?up/i, 'waist up'], [/full[\s-]?(length|body)/i, 'full length'], [/smiling/i, 'smiling'], [/head[\s-]?shot/i, 'headshot']].filter(k => k[0].test(near)).map(k => k[1]);
+            const n = (t.match(/\bonly\s+(\d|two|three)\s+photos?\b/i) || [])[1]; return 'Current digitals' + (kinds.length ? ': ' + kinds.join(', ') : '') + (n ? ' (only ' + n + ')' : ''); })() }), flags, missing: [], roles };
     }
     if (!isTape && isAvail) return { kind: 'avail', item: Object.assign(base, { role: 'Availability check' }), flags, missing: [], roles };
     if (!isTape) return { kind: 'ignore', item: base, flags, missing: [], roles };

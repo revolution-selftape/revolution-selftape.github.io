@@ -171,6 +171,12 @@
   let checking = false;
   const seen = new Set(LS.get('rev.seen', []));
   const saveSeen = () => LS.set('rev.seen', [...seen].slice(-3000));
+  // emails passed over as "not a casting email" are remembered separately, so they get a second look
+  // whenever the actor changes their sources or agencies (or asks to look again)
+  let ignored = new Set(LS.get('rev.ignored', []));
+  const saveIgnored = () => LS.set('rev.ignored', [...ignored].slice(-3000));
+  const sourcesSig = () => JSON.stringify([profile.sources, (profile.agencies || []).map(a => [a.name, a.matches, (a.agents || []).map(x => x.email)]), profile.extraSenders, profile.gender, profile.ageMin, profile.ageMax]);
+  function lookAgain() { ignored.forEach(id => seen.delete(id)); ignored = new Set(); saveIgnored(); saveSeen(); LS.set('rev.sig', ''); }
   let inbox = LS.get('rev.inbox', []);                     // waiting for one tap: [{ msgId, threadId, kind, item, roles, flags, missing, subject, fromName, date }]
   const saveInbox = () => LS.set('rev.inbox', inbox);
   const line = t => { const e = document.getElementById('syncLine'); if (e) e.innerHTML = t; };
@@ -218,15 +224,18 @@
         catch (e) { line(profile.gmail ? 'Tap ↻ to check Gmail for new auditions' : 'Gmail isn’t connected · <a href="#" id="connNow">connect</a>'); const c = document.getElementById('connNow'); if (c) c.onclick = ev => { ev.preventDefault(); renderConnect(); root.show('setup'); }; checking = false; return; }
       }
       line('Checking Gmail…');
-      const msgs = await RevGmail.fetchNew(profile, seen, seen.size ? 10 : 21);
+      let days = seen.size ? 10 : 21;
+      if (LS.get('rev.sig', '') !== sourcesSig()) { ignored.forEach(id => seen.delete(id)); ignored = new Set(); days = 21; }
+      const msgs = await RevGmail.fetchNew(profile, seen, days);
       let added = 0, review = 0, merged = 0;
       for (const m of msgs) {
         seen.add(m.id);
         let r; try { r = RevParse.parseEmail(m, profile); } catch (e) { LS.set('rev.lastError', 'parse: ' + e.message); continue; }
+        if (r.kind === 'ignore') { ignored.add(m.id); continue; }
         const t = triage(r, m); if (!t) continue;
         if (t.auto === 'added') added++; else if (t.auto === 'merged') merged++; else if (t.review) review++;
       }
-      saveSeen(); saveInbox(); LS.set('rev.lastCheck', Date.now());
+      saveSeen(); saveIgnored(); saveInbox(); LS.set('rev.lastCheck', Date.now()); LS.set('rev.sig', sourcesSig());
       line(`✓ Gmail checked ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}${added ? ' · ' + added + ' new' : ''}${review ? ' · ' + review + ' to look at' : ''}${!added && !review ? ' · nothing new' : ''}`);
       if (added && root.Notification && Notification.permission === 'granted' && document.hidden) try { new Notification('Revolution', { body: added + ' new audition' + (added > 1 ? 's' : ''), icon: 'icon.png' }); } catch (e) {}
       if (!root.isRunning()) root.renderToday();
@@ -294,6 +303,7 @@
       <button id="mProfile">Your details (name, slate, agencies)</button>
       <button id="mGmail"></button>
       <button id="mNotify">🔔 Notify me on this device</button>
+      <button id="mAgain">🔎 Look through the last 3 weeks again</button>
       <h2>Your data</h2>
       <p class="small dim">Everything is kept on this device. Updates never erase it, a copy is set aside automatically before each one.</p>
       <button id="mExport">⬇ Download a backup file</button>
@@ -312,6 +322,7 @@
     $('mGmail').textContent = profile.gmail ? 'Disconnect Gmail' : 'Connect Gmail';
     $('mGmail').onclick = () => { if (profile.gmail) { if (!confirm('Disconnect Gmail? Your audition list stays; new emails just stop coming in until you reconnect.')) return; RevGmail.signOut(); profile.gmail = ''; saveProfile(); wireMenu(); line('Gmail isn’t connected'); } else { renderConnect(); root.show('setup'); } };
     $('mProfile').onclick = openSetup;
+    $('mAgain').onclick = () => { lookAgain(); $('menu').hidden = true; check(true); };
     $('mNotify').hidden = !root.Notification || Notification.permission === 'granted';
     $('mNotify').onclick = () => Notification.requestPermission().then(wireMenu);
     $('mExport').onclick = exportFile;
