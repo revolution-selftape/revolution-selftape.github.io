@@ -244,11 +244,15 @@
     if (NOISE.test(msg.subject)) return { kind: 'ignore' };
     const src = sourceOf(msg, profile); if (!src) return { kind: 'ignore' };
     if (src.key === 'cn') return /media request|request updated/i.test(msg.subject) ? parseCN(msg, profile, src) : { kind: 'ignore' };
+    const r0 = (() => {
     if (src.key === 'agent') return parseAgent(msg, profile, src);
     if (src.key === 'facebook') return parseLead(msg, profile, src);
     if (!src.subj.test(msg.subject + ' ' + (msg.text || '').slice(0, 400))) return { kind: 'ignore' };
     const r = parseAgent(msg, profile, src);
-    return src.leads && r.kind === 'ignore' ? parseLead(msg, profile, src) : r;    // a Backstage job alert with no tape request is still worth a look                          // Actors Access / Casting.com / Oncata: same rules work
+    return src.leads && r.kind === 'ignore' ? parseLead(msg, profile, src) : r;    // a Backstage job alert with no tape request is still worth a look
+    })();
+    if (r0 && r0.kind !== 'ignore') { r0.site = src.key !== 'agent'; r0.asap = /\b(asap|as soon as possible|right away|immediately)\b/i.test(msg.text || ''); }
+    return r0;                          // Actors Access / Casting.com / Oncata: same rules work
   }
 
   // An agent's heads-up and the Casting Networks notice for the same job become ONE audition

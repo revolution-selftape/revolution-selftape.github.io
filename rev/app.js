@@ -204,9 +204,21 @@
     if (twin) { const merged = RevParse.merge(twin, p); merged.id = twin.id; root.takeIn([merged]); return 'merged'; }
     root.takeIn([p]); return 'added';
   }
+  // requests that aren't worth showing: open-ended ones that have gone stale, and site blasts plainly meant for someone else.
+  // (Anything from the actor's own agent is always shown, with a note, since agents already picked them.)
+  function notForYou(x) {
+    const age = Date.now() - (x.date || 0), noDue = !(x.item && x.item.due);
+    if (noDue && x.kind !== 'avail' && age > (x.asap ? 3 : 5) * 864e5) return true;
+    const site = x.site != null ? x.site : !agencyFor((x.item && x.item.source) || x.fromName);
+    if (site && (x.flags || []).some(f => /^asks for (women|men)$/.test(f))) return true;
+    if (site && (x.flags || []).some(f => /^age range/.test(f)) && profile.ageMin && profile.ageMax) return true;
+    if (x.kind === 'avail' && age > 5 * 864e5) return true;
+    return false;
+  }
   function triage(r, msg) {
     if (r.kind === 'ignore') return null;
-    const base = { msgId: msg.id, threadId: msg.threadId, kind: r.kind, item: r.item, roles: r.roles || [], flags: r.flags || [], missing: r.missing || [], subject: msg.subject, fromName: msg.fromName || msg.from, date: msg.date, timeGuessed: !!r.timeGuessed, updated: !!r.updated };
+    if (notForYou({ kind: r.kind, item: r.item, flags: r.flags, site: r.site, asap: r.asap, date: msg.date })) return null;
+    const base = { msgId: msg.id, threadId: msg.threadId, kind: r.kind, site: !!r.site, asap: !!r.asap, item: r.item, roles: r.roles || [], flags: r.flags || [], missing: r.missing || [], subject: msg.subject, fromName: msg.fromName || msg.from, date: msg.date, timeGuessed: !!r.timeGuessed, updated: !!r.updated };
     // sure enough to go straight on the list: a tape/photo request with a deadline, one role, nothing that looks off
     const sure = (r.kind === 'tape' || r.kind === 'photos') && r.item.due && !(r.flags || []).length && (r.roles || []).length <= 1 && new Date(r.item.due) > Date.now();
     if (sure) { const how = addOrMerge(toAud(r, msg)); return { auto: how }; }
@@ -252,7 +264,7 @@
   /* ================= "New from email" card ================= */
   function renderInbox() {
     const box = document.getElementById('inboxBox'); if (!box) return; box.textContent = '';
-    inbox = inbox.filter(x => !(x.item && x.item.due && new Date(x.item.due) < Date.now() - 24 * 36e5));
+    inbox = inbox.filter(x => !(x.item && x.item.due && new Date(x.item.due) < Date.now() - 24 * 36e5) && !notForYou(x));
     if (!inbox.length) return;
     const h = document.createElement('h2'); h.textContent = 'New from email · ' + inbox.length; box.append(h);
     inbox.slice().sort((a, b) => b.date - a.date).forEach(x => {
