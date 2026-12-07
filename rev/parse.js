@@ -1,4 +1,4 @@
-/* Revolution — reads casting emails with plain rules (no AI, nothing leaves the device).
+/* Revolution, reads casting emails with plain rules (no AI, nothing leaves the device).
    parseEmail(msg, profile) → { kind: 'tape'|'photos'|'avail'|'ignore', item, confidence, missing:[] }
    msg = { id, threadId, from, fromName, to, subject, date (ms), text, links:[{href,text}] } */
 (function (root) {
@@ -115,18 +115,28 @@
     { key: 'cn', name: 'Casting Networks', from: /castingnetworks\.com/i, skipFrom: /marketing@email\.castingnetworks/i, subj: /media request|request updated|audition|callback|booking/i },
     { key: 'aa', name: 'Actors Access', from: /actorsaccess\.com|breakdownexpress/i, subj: /eco ?cast|self[\s-]?tape|audition|cmail|invitation/i },
     { key: 'cc', name: 'Casting.com', from: /@casting\.com/i, subj: /self[\s-]?tape|audition|request/i },
-    { key: 'oncata', name: 'Oncata', from: /oncata\.com/i, subj: /gig|casting|self[\s-]?tape|audition/i }
+    { key: 'oncata', name: 'Oncata', from: /oncata\.com/i, subj: /gig|casting|self[\s-]?tape|audition/i },
+    { key: 'backstage', name: 'Backstage', from: /backstage\.com/i, skipFrom: /newsletter|marketing|editorial/i, subj: /audition|casting|self[\s-]?tape|role|job|application|invit|request/i, leads: true },
+    { key: 'facebook', name: 'Facebook group', from: /facebookmail\.com/i, subj: /./, leads: true }
   ];
+  // every source an actor can switch on in setup (agencies and extra senders are added separately)
+  const SOURCES = SRC.map(s => ({ key: s.key, name: s.name }));
+  const SENDERS = { cn: ['castingnetworks.com'], aa: ['actorsaccess.com', 'breakdownexpress.com'], cc: ['casting.com'], oncata: ['oncata.com'], backstage: ['backstage.com'], facebook: ['facebookmail.com'] };
+  const DEFAULT_ON = { cn: true, aa: true, cc: true, oncata: true, backstage: false, facebook: false };
+  const isOn = (profile, key) => { const s = profile.sources || DEFAULT_ON; return s[key] != null ? !!s[key] : !!DEFAULT_ON[key]; };
+  // words that make a group post or job alert worth a look
+  const CALL = /\b(extras?|background (actors?|talent|work)|stand[\s-]?ins?|casting( call)?|auditions?|self[\s-]?tapes?|seeking|now booking|talent needed|paid (gig|role|shoot)|sag[\s-]?aftra|non[\s-]?union|actors? needed|submit)\b/i;
   const NOISE = /\b(reset your password|activate your account|welcome to|order confirmation|receipt|newsletter|webinar|unsubscribe confirmation|verify your email|security alert)\b/i;
   const TAPE = /\bself[\s-]?tapes?\b|\baudition(s|ing)?\b|\beco ?cast\b|\bmedia request\b|\bvideo (submission|audition)\b|\bsides\b|\bslate\b/i;
   const PHOTOS = /\b(digitals?|current photos?|headshots?|photo submission|submit (your )?photos?|full[\s-]?length (photo|shot))\b/i;
   const AVAIL = /\bavail(ability)?( check)?\b|\bare you available\b|\bbooking\b|\bhold\b/i;
 
   function sourceOf(msg, profile) {
-    for (const s of SRC) if (s.from.test(msg.from) && !(s.skipFrom && s.skipFrom.test(msg.from))) return s;
-    const from = String(msg.from || '').toLowerCase();
-    const ag = (profile.agencies || []).find(a => [a.match].concat(a.also || []).filter(Boolean).some(m => from.includes(String(m).toLowerCase())));
+    for (const s of SRC) if (s.from.test(msg.from) && !(s.skipFrom && s.skipFrom.test(msg.from))) return isOn(profile, s.key) ? s : null;
+    const from = String(msg.from || '').toLowerCase(), has = m => m && from.includes(String(m).toLowerCase());
+    const ag = (profile.agencies || []).find(a => (a.matches || [a.match].concat(a.also || [])).some(has));
     if (ag) return { key: 'agent', name: ag.name, agency: ag };
+    if ((profile.extraSenders || []).some(has)) return { key: 'agent', name: msg.fromName || msg.from, agency: null };
     return null;
   }
 
@@ -154,7 +164,7 @@
       kind: 'tape', updated: /request updated/i.test(subj),
       item: {
         project, castingName, role: roleName || roleLine.split('/').map(x => x.trim()).filter(Boolean).slice(0, 3).join(' · ') || 'Role on Casting Networks', source: 'Casting Networks' + (rep ? ' (via ' + rep.trim() + ')' : ''),
-        platform: 'Casting Networks', uploadUrl, due: due ? due.due : '', rateInfo: rateLine, character: [roleLine, character].filter(Boolean).join(' — '),
+        platform: 'Casting Networks', uploadUrl, due: due ? due.due : '', rateInfo: rateLine, character: [roleLine, character].filter(Boolean).join(', '),
         direction: instructions, wardrobe: wardrobeOf(instructions), framing: framingOf(instructions), slate: sl.slate, slateText: sl.slateText, slateNotes: sl.notes,
         takes: takesOf(instructions), maxMB: 100, sides: '', media: audio ? 'audio' : 'video', agentName: '', castingNameFull: castingName, needsSides: true
       },
@@ -200,11 +210,28 @@
     };
     const flags = eligibility(t, profile);
     if (isPhotos && !/\bself[\s-]?tape|video audition|eco ?cast|media request\b/i.test(subj + ' ' + t)) {
-      return { kind: 'photos', item: Object.assign(base, { task: 'photos', role: roles.map(x => x.name).join(' / ') || 'Talent', photoNote: (() => { const m = t.match(/(current digitals?|digitals?|current photos?|headshots?)[\s:]*\(?([^)\n]{3,90}?)\)?(?=\s*https?:|\s*$|\n)/i); return m ? title(m[1]) + ' — ' + m[2].replace(/:+/g, '').trim().toLowerCase() : 'Current digitals'; })() }), flags, missing: [], roles };
+      return { kind: 'photos', item: Object.assign(base, { task: 'photos', role: roles.map(x => x.name).join(' / ') || 'Talent', photoNote: (() => { const m = t.match(/(current digitals?|digitals?|current photos?|headshots?)[\s:]*\(?([^)\n]{3,90}?)\)?(?=\s*https?:|\s*$|\n)/i); return m ? title(m[1]) + ', ' + m[2].replace(/:+/g, '').trim().toLowerCase() : 'Current digitals'; })() }), flags, missing: [], roles };
     }
     if (!isTape && isAvail) return { kind: 'avail', item: Object.assign(base, { role: 'Availability check' }), flags, missing: [], roles };
     if (!isTape) return { kind: 'ignore', item: base, flags, missing: [], roles };
     return { kind: 'tape', item: Object.assign(base, { role: roles.length === 1 ? roles[0].name : roles.length ? '' : 'Your role' }), roles, flags, missing: [due ? '' : 'deadline', roles.length > 1 ? 'which role(s)' : ''].filter(Boolean), timeGuessed: due && due.timeGuessed };
+  }
+
+  /* ---------- casting calls that need a human look: Facebook group posts, Backstage job alerts ---------- */
+  function parseLead(msg, profile, src) {
+    const subj = clean(msg.subject);
+    let group = '';
+    if (src.key === 'facebook') group = (subj.match(/(?:posted|post|shared|commented) in (.+?)$/i) || subj.match(/^(.+?):/) || [])[1] || '';
+    // judge the post itself, never the group's name ("Midwest Extras" says nothing about one post)
+    const gx = group ? new RegExp(group.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi') : null;
+    const t = clean(msg.text).split('\n').filter(l => !/\b(posted|shared|commented) in\b/i.test(l)).join('\n').replace(gx || /^$/, '');
+    if (!CALL.test((src.key === 'facebook' ? '' : subj) + ' ' + t.slice(0, 1500))) return { kind: 'ignore' };
+    const body = sentences(t).filter(x => !/unsubscribe|notification settings|facebook, inc|receiving this|view on facebook|reply to this email|you are a member/i.test(x));
+    const hit = body.findIndex(x => CALL.test(x));
+    const blurb = body.slice(Math.max(0, hit), Math.max(0, hit) + 3).join(' ').slice(0, 280);
+    const due = dueFrom(t, msg.date);
+    const link = (msg.links || []).map(l => l.href).find(h => /facebook\.com\/(groups|story|permalink|photo)|backstage\.com\/(casting|apply|role)/i.test(h)) || '';
+    return { kind: 'lead', item: { project: (group || subj).replace(/^(re|fw|fwd):\s*/i, '').slice(0, 90), source: src.name, platform: src.name, uploadUrl: link, due: due ? due.due : '', rateInfo: tidy((t.match(/\$\s?\d[\d,]*(?:\.\d\d)?[^\n.]{0,50}/) || [''])[0]), direction: blurb, role: 'Casting call', slate: 'head', slateText: '', takes: 1, maxMB: 100 }, flags: eligibility(t, profile), missing: [], roles: [] };
   }
 
   function parseEmail(msg, profile) {
@@ -213,8 +240,10 @@
     const src = sourceOf(msg, profile); if (!src) return { kind: 'ignore' };
     if (src.key === 'cn') return /media request|request updated/i.test(msg.subject) ? parseCN(msg, profile, src) : { kind: 'ignore' };
     if (src.key === 'agent') return parseAgent(msg, profile, src);
+    if (src.key === 'facebook') return parseLead(msg, profile, src);
     if (!src.subj.test(msg.subject + ' ' + (msg.text || '').slice(0, 400))) return { kind: 'ignore' };
-    return parseAgent(msg, profile, src);                          // Actors Access / Casting.com / Oncata: same rules work
+    const r = parseAgent(msg, profile, src);
+    return src.leads && r.kind === 'ignore' ? parseLead(msg, profile, src) : r;    // a Backstage job alert with no tape request is still worth a look                          // Actors Access / Casting.com / Oncata: same rules work
   }
 
   // An agent's heads-up and the Casting Networks notice for the same job become ONE audition
@@ -228,6 +257,6 @@
     return out;
   }
 
-  const api = { parseEmail, dueFrom, dateOf, timeOf, mergeKey, merge, clean };
+  const api = { parseEmail, dueFrom, dateOf, timeOf, mergeKey, merge, clean, SOURCES, SENDERS, DEFAULT_ON, isOn };
   if (typeof module !== 'undefined') module.exports = api; else root.RevParse = api;
 })(typeof window !== 'undefined' ? window : globalThis);

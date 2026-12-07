@@ -1,4 +1,4 @@
-/* Revolution — reads casting emails straight from the actor's own Gmail, in the browser.
+/* Revolution, reads casting emails straight from the actor's own Gmail, in the browser.
    Nothing goes to any server but Google's. Read-only (gmail.readonly). The sign-in token lives in memory only. */
 (function (root) {
   'use strict';
@@ -81,10 +81,10 @@
 
   // the search sent to the actor's own Gmail: casting sites + the agencies they listed
   function query(profile, days) {
-    const senders = ['castingnetworks.com', 'actorsaccess.com', 'breakdownexpress.com', 'casting.com', 'oncata.com']
-      .concat((profile.agencies || []).map(a => a.match).filter(Boolean))
+    const P = root.RevParse, senders = Object.keys(P.SENDERS).filter(k => P.isOn(profile, k)).reduce((l, k) => l.concat(P.SENDERS[k]), [])
+      .concat(...(profile.agencies || []).map(a => a.matches || [a.match].concat(a.also || [])))
       .concat((profile.extraSenders || []));
-    return `newer_than:${days || 10}d -in:sent -in:drafts -in:trash {${[...new Set(senders)].map(s => 'from:' + s).join(' ')}}`;
+    return `newer_than:${days || 10}d -in:sent -in:drafts -in:trash {${[...new Set(senders.filter(Boolean))].map(s => 'from:' + s).join(' ')}}`;
   }
   async function fetchNew(profile, seen, days) {
     const ids = []; let page = '';

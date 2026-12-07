@@ -1,4 +1,4 @@
-/* Revolution — the parts that make the engine anyone's: profile + setup, Gmail intake, the "New from email" inbox,
+/* Revolution, the parts that make the engine anyone's: profile + setup, Gmail intake, the "New from email" inbox,
    safe updates (schema migrations + automatic backup), and feedback. Loaded before the engine script. */
 (function (root) {
   'use strict';
@@ -12,10 +12,26 @@
   /* ================= safe updates ================= */
   // Every saved thing lives under "st3." (the engine) or "rev." (this layer). Before a new version touches anything,
   // the old data is copied aside; migrations run in order and never delete what they don't understand.
-  const SCHEMA = 1;
+  const SCHEMA = 2;
   const MIGRATIONS = {
-    1: () => { /* first Open Edition schema: nothing to convert yet */ }
+    1: () => { /* first Open Edition schema: nothing to convert yet */ },
+    2: () => {                                    // v1.1: several agents per agency + chosen casting sources
+      const p = LS.get('rev.profile', null); if (!p) return;
+      (p.agencies || []).forEach(a => { if (!a.agents) a.agents = a.email || a.contact ? [{ name: a.contact || '', email: a.email || '' }] : []; finishAgency(a); });
+      const also = new Set([].concat(...(p.agencies || []).map(a => a.also || [])));
+      p.extraSenders = (p.extraSenders || []).filter(x => !also.has(x));
+      if (!p.sources) p.sources = Object.assign({}, RevParse.DEFAULT_ON);
+      LS.set('rev.profile', p);
+    }
   };
+  // what an agency's emails can come from: each agent's address (or their company domain) plus any extra addresses
+  function finishAgency(a) {
+    a.agents = (a.agents || []).filter(x => x.name || x.email);
+    a.contact = (a.agents[0] || {}).name || ''; a.email = (a.agents[0] || {}).email || '';
+    a.matches = [...new Set(a.agents.map(x => matchFrom(x.email)).concat(a.also || []).filter(Boolean))];
+    a.match = a.matches[0] || '';
+    return a;
+  }
   function snapshot() {
     const out = {};
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^(st3|rev)\./.test(k) && k !== 'rev.backup') out[k] = localStorage.getItem(k); }
@@ -37,6 +53,7 @@
       LS.set('rev.schema', SCHEMA);
     }
     LS.set('rev.lastVer', appVersion);
+    reloadProfile();
   }
   function exportFile() {
     const blob = new Blob([JSON.stringify({ app: 'Revolution', at: new Date().toISOString(), version: root.APP_VERSION, data: snapshot() }, null, 1)], { type: 'application/json' });
@@ -49,60 +66,80 @@
   }
 
   /* ================= profile ================= */
-  const DEF = { name: '', height: '', city: '', gender: '', ageMin: '', ageMax: '', union: '', agencies: [], gmail: '', signOff: 'Best,', camera: 'phone', checkEvery: 15, extraSenders: [] };
+  const DEF = { name: '', height: '', city: '', gender: '', ageMin: '', ageMax: '', union: '', agencies: [], gmail: '', signOff: 'Best,', camera: 'phone', checkEvery: 15, extraSenders: [], sources: null };
   let profile = Object.assign({}, DEF, LS.get('rev.profile', {}));
+  const reloadProfile = () => { profile = Object.assign({}, DEF, LS.get('rev.profile', {})); if (!profile.sources) profile.sources = Object.assign({}, RevParse.DEFAULT_ON); };
+  reloadProfile();
   const saveProfile = () => LS.set('rev.profile', profile);
   const slateDefault = () => [profile.name, profile.height, profile.city].filter(Boolean).join(', ');
   const isSetUp = () => !!(profile.name && LS.get('rev.setupDone', false));
   function agencyFor(sourceOrEmail) {
     const s = String(sourceOrEmail || '').toLowerCase();
-    return (profile.agencies || []).find(a => (a.name && s.includes(a.name.toLowerCase())) || (a.match && s.includes(a.match.toLowerCase())) || (a.email && s.includes(a.email.toLowerCase()))) || null;
+    for (const a of profile.agencies || []) {
+      const ag = (a.agents || []).find(x => x.email && s.includes(x.email.toLowerCase()));
+      if (ag) return { name: a.name, contact: ag.name, email: ag.email };
+      if ((a.name && s.includes(a.name.toLowerCase())) || (a.matches || []).some(m => s.includes(m))) return a;
+    }
+    return null;
   }
   const matchFrom = email => { const e = String(email || '').trim().toLowerCase(); const d = e.split('@')[1] || ''; return /^(gmail|yahoo|hotmail|outlook|icloud|aol|me|live|msn)\./.test(d) ? e : d; };
 
   /* ================= setup screen ================= */
   function agencyRow(a, i) {
-    return `<div class="card" data-ag="${i}" style="padding:12px"><div class="row"><div class="grow"><label class="f">Agency name</label><input data-k="name" value="${esc(a.name)}" placeholder="e.g. The Belle Agency"></div></div>
-      <div class="row"><div class="grow"><label class="f">Your agent's first name</label><input data-k="contact" value="${esc(a.contact)}" placeholder="e.g. Heather"></div>
-      <div class="grow"><label class="f">Their email</label><input data-k="email" type="email" value="${esc(a.email)}" placeholder="agent@agency.com"></div></div>
-      <label class="f">Other addresses their auditions come from (optional, comma-separated)</label><input data-k="also" value="${esc((a.also || []).join(', '))}" placeholder="e.g. notices@agencypro4.com">
-      <button class="ghost small" data-rm style="margin-top:8px">Remove</button></div>`;
+    const agents = (a.agents && a.agents.length ? a.agents : [{ name: a.contact || '', email: a.email || '' }]);
+    return `<div class="card" data-ag="${i}" style="padding:12px"><label class="f">Agency name</label><input data-k="name" value="${esc(a.name)}" placeholder="e.g. The Belle Agency">
+      <label class="f">Agents who send you auditions</label>
+      ${agents.map((x, j) => `<div class="row" data-agent="${j}" style="flex-wrap:nowrap;margin-top:6px"><input data-a="name" value="${esc(x.name)}" placeholder="First name" style="flex:1 1 35%"><input data-a="email" type="email" value="${esc(x.email)}" placeholder="their@email.com" style="flex:1 1 65%"></div>`).join('')}
+      <button class="ghost small" data-addagent style="margin-top:6px">+ Add another agent</button>
+      <label class="f">Other addresses this agency's notices come from (optional)</label><input data-k="also" value="${esc((a.also || []).join(', '))}" placeholder="e.g. agencypro4.com">
+      <button class="ghost small" data-rm style="margin-top:8px">Remove this agency</button></div>`;
+  }
+  function sourcesHtml() {
+    const note = { backstage: 'Job alerts and invites from Backstage. You look at each one before it goes on your list.', facebook: 'Posts from casting and extras groups. In Facebook, open each group, tap Notifications and choose All posts, so they arrive by email. Revolution only shows posts that mention casting, extras, auditions or paid work, and you decide on each one.' };
+    return RevParse.SOURCES.map(x => `<label class="srcrow" style="display:flex;gap:10px;align-items:flex-start;margin:10px 0"><input type="checkbox" data-src="${x.key}" ${RevParse.isOn(profile, x.key) ? 'checked' : ''} style="width:22px;height:22px;flex:none;margin-top:2px"><span><b>${esc(x.name === 'Facebook group' ? 'Facebook groups' : x.name)}</b>${note[x.key] ? `<br><span class="small dim">${note[x.key]}</span>` : ''}</span></label>`).join('');
   }
   function renderSetup() {
     const el = document.getElementById('setup'), p = profile;
     el.innerHTML = `<div class="row"><h1 class="grow">${isSetUp() ? 'Your details' : 'Welcome to Revolution'}</h1>${isSetUp() ? '<button class="ghost" id="suBack">‹ Today</button>' : ''}</div>
-      <p class="dim">${isSetUp() ? 'Change anything here — your auditions and tapes stay as they are.' : 'Enter this once. It fills your slates, file names and thank-you notes. It stays on this device (and, if you turn on sync later, in your own Google Drive). Nobody else sees it.'}</p>
+      <p class="dim">${isSetUp() ? 'Change anything here, your auditions and tapes stay as they are.' : 'Enter this once (<a href="start.html" target="_blank" rel="noopener">step-by-step guide</a>). It fills your slates, file names and thank-you notes. It stays on this device (and, if you turn on sync later, in your own Google Drive). Nobody else sees it.'}</p>
       <h2>You</h2>
       <label class="f">Name as you slate it</label><input id="pName" value="${esc(p.name)}" placeholder="First Last">
       <div class="row"><div class="grow"><label class="f">Height</label><input id="pHeight" value="${esc(p.height)}" placeholder="5'10&quot;"></div><div class="grow"><label class="f">City you work from</label><input id="pCity" value="${esc(p.city)}" placeholder="Chicago, IL"></div></div>
       <div class="row"><div class="grow"><label class="f">Roles you go out for</label><select id="pGender"><option value="">Any (don't flag)</option><option value="male"${p.gender === 'male' ? ' selected' : ''}>Men's roles</option><option value="female"${p.gender === 'female' ? ' selected' : ''}>Women's roles</option></select></div>
       <div class="grow"><label class="f">Playing age</label><div class="row" style="flex-wrap:nowrap"><input id="pAgeMin" type="number" min="1" max="99" value="${esc(p.ageMin)}" placeholder="25"><span>–</span><input id="pAgeMax" type="number" min="1" max="99" value="${esc(p.ageMax)}" placeholder="40"></div></div></div>
-      <label class="f">Union status</label><select id="pUnion"><option value="">—</option><option value="non-union"${p.union === 'non-union' ? ' selected' : ''}>Non-union</option><option value="sag-e"${p.union === 'sag-e' ? ' selected' : ''}>SAG-AFTRA eligible</option><option value="sag"${p.union === 'sag' ? ' selected' : ''}>SAG-AFTRA</option></select>
+      <label class="f">Union status</label><select id="pUnion"><option value="">Choose</option><option value="non-union"${p.union === 'non-union' ? ' selected' : ''}>Non-union</option><option value="sag-e"${p.union === 'sag-e' ? ' selected' : ''}>SAG-AFTRA eligible</option><option value="sag"${p.union === 'sag' ? ' selected' : ''}>SAG-AFTRA</option></select>
       <p class="small dim">Playing age and roles are only used to put a small “check this” flag on requests that look like they're for someone else. Nothing is ever hidden or declined for you.</p>
+      <h2>Where your auditions come from</h2>
+      <p class="small dim">Tick every place that emails you auditions. You can change this any time in the menu under Your details.</p>
+      <div id="srcList">${sourcesHtml()}</div>
       <h2>Agencies</h2>
-      <p class="small dim">Emails from these addresses count as audition requests. Your thank-you notes go to your agent.</p>
-      <div id="agList">${(p.agencies.length ? p.agencies : [{}]).map(agencyRow).join('')}</div>
+      <p class="small dim">Add every agent who sends you work. Thank-you notes go to whoever sent that audition.</p>
+      <div id="agList">${(p.agencies.length ? p.agencies : [{ agents: [{}] }]).map(agencyRow).join('')}</div>
       <button class="ghost small" id="agAdd">+ Add another agency</button>
       <h2>Notes &amp; filming</h2>
       <label class="f">How you sign emails</label><input id="pSign" value="${esc(p.signOff)}" placeholder="Best,">
       <input id="pCam" type="hidden" value="phone"><p class="small dim">Films with this device's camera. (Separate cameras like a DJI Pocket 3 come with the desktop helper.)</p>
-      <label class="f">Other senders to watch (optional, comma-separated)</label><input id="pExtra" value="${esc((p.extraSenders || []).join(', '))}" placeholder="e.g. a casting director who emails you directly">
+      <label class="f">Anyone else who emails you auditions directly (optional, separate with commas)</label><input id="pExtra" value="${esc((p.extraSenders || []).join(', '))}" placeholder="e.g. a casting director who emails you directly">
       <p id="suMsg" class="msg" hidden></p>
       <button class="primary" id="suSave" style="margin-top:16px;width:100%">${isSetUp() ? 'Save' : 'Next: connect Gmail ›'}</button>`;
     const collect = () => {
       const v = id => document.getElementById(id).value.trim();
-      const ags = [...el.querySelectorAll('[data-ag]')].map(c => { const g = k => c.querySelector(`[data-k="${k}"]`).value.trim(); return { name: g('name'), contact: g('contact'), email: g('email'), also: g('also').split(',').map(s => s.trim()).filter(Boolean) }; })
-        .filter(a => a.name || a.email).map(a => Object.assign(a, { match: matchFrom(a.email) }));
+      const ags = [...el.querySelectorAll('[data-ag]')].map(c => { const g = k => c.querySelector(`[data-k="${k}"]`).value.trim();
+          const agents = [...c.querySelectorAll('[data-agent]')].map(r => ({ name: r.querySelector('[data-a="name"]').value.trim(), email: r.querySelector('[data-a="email"]').value.trim() }));
+          return finishAgency({ name: g('name'), agents, also: g('also').split(',').map(s => s.trim().replace(/^@/, '')).filter(Boolean) }); })
+        .filter(a => a.name || a.agents.length);
+      const sources = {}; el.querySelectorAll('[data-src]').forEach(b => sources[b.dataset.src] = b.checked);
       Object.assign(profile, { name: v('pName'), height: v('pHeight'), city: v('pCity'), gender: v('pGender'), ageMin: +v('pAgeMin') || '', ageMax: +v('pAgeMax') || '', union: v('pUnion'), agencies: ags,
-        signOff: v('pSign') || 'Best,', camera: v('pCam'), extraSenders: v('pExtra').split(',').map(s => s.trim()).filter(Boolean).concat(...ags.map(a => a.also)) });
+        signOff: v('pSign') || 'Best,', camera: v('pCam'), sources, extraSenders: v('pExtra').split(',').map(s => s.trim().replace(/^@/, '')).filter(Boolean) });
     };
-    el.querySelector('#agAdd').onclick = () => { collect(); profile.agencies.push({}); renderSetup(); };
+    el.querySelector('#agAdd').onclick = () => { collect(); profile.agencies.push({ agents: [{}] }); renderSetup(); };
+    el.querySelectorAll('[data-addagent]').forEach(b => b.onclick = () => { collect(); const i = +b.closest('[data-ag]').dataset.ag; if (!profile.agencies[i]) profile.agencies[i] = { agents: [] }; profile.agencies[i].agents.push({ name: '', email: '' }); renderSetup(); });
     el.querySelectorAll('[data-rm]').forEach((b, i) => b.onclick = () => { collect(); profile.agencies.splice(i, 1); renderSetup(); });
     const back = el.querySelector('#suBack'); if (back) back.onclick = () => { root.renderToday(); root.show('today'); };
     el.querySelector('#suSave').onclick = () => {
       collect();
       const m = el.querySelector('#suMsg');
-      if (!profile.name) { m.hidden = false; m.textContent = 'Please add your name — it goes on every slate.'; return; }
+      if (!profile.name) { m.hidden = false; m.textContent = 'Please add your name, it goes on every slate.'; return; }
       saveProfile();
       if (root.opts) { root.opts.mode = profile.camera; root.saveAll(); }
       if (!isSetUp()) { LS.set('rev.setupDone', true); renderConnect(); return; }
@@ -112,15 +149,15 @@
   function renderConnect() {
     const el = document.getElementById('setup');
     el.innerHTML = `<h1>Connect your Gmail</h1>
-      <p>Revolution reads <b>only</b> casting emails — from Casting Networks, Actors Access, Casting.com, Oncata and the agencies you listed — and turns them into your audition list.</p>
+      <p>Revolution reads <b>only</b> casting emails from the places you picked (${esc(RevParse.SOURCES.filter(x => RevParse.isOn(profile, x.key)).map(x => x.name === 'Facebook group' ? 'Facebook groups' : x.name).concat(profile.agencies.length ? ['your agents'] : []).join(', '))}) and turns them into your audition list.</p>
       <div class="card"><p class="small">🔒 <b>Read-only.</b> It can't send, delete or change anything in your email.</p>
-      <p class="small">📱 <b>Stays on your device.</b> Emails are read by the app on this device and never sent to any other server — not ours, not anyone's.</p>
+      <p class="small">📱 <b>Stays on your device.</b> Emails are read by the app on this device and never sent to any other server, not ours, not anyone's.</p>
       <p class="small">🤖 <b>No AI.</b> Plain, fixed rules read each email. Nothing is analyzed, stored or watched by anyone.</p>
       <p class="small">↩️ You can disconnect any time here, or at myaccount.google.com › Security › Third-party connections.</p></div>
-      <p class="small dim">While Revolution is in testing, Google shows a “Google hasn't verified this app” screen. Tap <b>Continue</b> — that's expected for test versions.</p>
+      <p class="small dim">While Revolution is in testing, Google shows a “Google hasn't verified this app” screen. Tap <b>Continue</b>, that's expected for test versions.</p>
       <button class="primary" id="gConnect" style="width:100%;margin-top:12px">Connect Gmail</button>
       <p id="gMsg" class="msg" hidden></p>
-      <button class="ghost small" id="gLater" style="margin-top:10px">Skip for now — I'll add auditions by hand</button>`;
+      <button class="ghost small" id="gLater" style="margin-top:10px">Skip for now, I'll add auditions by hand</button>`;
     el.querySelector('#gConnect').onclick = async () => {
       const m = el.querySelector('#gMsg'); m.hidden = false; m.textContent = 'Opening Google…';
       try { await RevGmail.signIn(true, profile.gmail); profile.gmail = await RevGmail.whoAmI(); saveProfile(); m.textContent = '✓ Connected as ' + profile.gmail + '. Looking for auditions…'; await check(true); root.renderToday(); root.show('today'); }
@@ -142,13 +179,14 @@
   function toAud(r, msg, roleName) {
     const it = Object.assign({}, r.item);
     const role = roleName || it.role || '';
+    if (r.kind === 'lead') { it.task = 'lead'; it.photoNote = 'Follow the post: submit how it asks (photos, a message, a form or a tape)'; }
     const p = {
       id: 'gm-' + msg.id + (roleName ? '-' + roleName.replace(/\W+/g, '').toLowerCase() : ''), project: it.project, role, source: it.source, due: it.due, shoot: it.shoot,
       platform: it.platform, uploadUrl: it.uploadUrl, formUrl: it.formUrl, wardrobe: it.wardrobe, framing: it.framing, direction: it.direction, character: it.character || (r.roles || []).filter(x => x.name === roleName).map(x => x.desc).join(''),
       sides: '', slate: it.slate, slateText: String(it.slateText || slateDefault()).replace('{role}', role), slateFraming: '', rateInfo: it.rateInfo, notes: it.slateNotes || '',
       takes: it.takes, maxMB: it.maxMB, agentEmail: it.agentEmail || '', agentName: it.agentName || '', castingName: it.castingName || '', task: it.task || '', photoNote: it.photoNote || '',
       fileName: it.fileNamePattern ? it.fileNamePattern.replace(/ROLE/i, role.toUpperCase().replace(/\W+/g, '_')).replace(/NAME/i, (profile.name.split(' ').pop() || '').toUpperCase()) : '',
-      mailThread: msg.threadId, needsSides: !it.task, order: 999
+      mailThread: msg.threadId, needsSides: !it.task && r.kind !== 'lead', order: 999
     };
     if (r.item.media === 'audio') p.media = 'audio';
     return p;
@@ -195,7 +233,7 @@
     } catch (e) {
       LS.set('rev.lastError', 'check: ' + e.message);
       const at = LS.get('rev.lastCheck', 0);
-      line(navigator.onLine === false ? 'Offline — showing your saved list.' : e.message === 'needs-tap' ? 'Tap ↻ to check Gmail' : 'Couldn’t check Gmail just now' + (at ? ' (last checked ' + new Date(at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ')' : ''));
+      line(navigator.onLine === false ? 'Offline, showing your saved list.' : e.message === 'needs-tap' ? 'Tap ↻ to check Gmail' : 'Couldn’t check Gmail just now' + (at ? ' (last checked ' + new Date(at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ')' : ''));
     }
     checking = false;
   }
@@ -208,23 +246,23 @@
     const h = document.createElement('h2'); h.textContent = 'New from email · ' + inbox.length; box.append(h);
     inbox.slice().sort((a, b) => b.date - a.date).forEach(x => {
       const it = x.item || {}, c = document.createElement('div'); c.className = 'card';
-      const kindTxt = { tape: '🎬 Self-tape request', photos: '📸 Photos + form', avail: '📅 Availability check' }[x.kind] || 'Email';
-      const why = [].concat(x.flags.map(f => '⚠️ ' + f), x.missing.map(m => '❔ No ' + m + ' found'), x.timeGuessed ? ['🕔 No time given — set to 5 PM'] : [], x.updated ? ['🔁 Casting updated this request'] : []);
+      const kindTxt = { tape: '🎬 Self-tape request', photos: '📸 Photos + form', avail: '📅 Availability check', lead: '📣 Casting call' }[x.kind] || 'Email';
+      const why = [].concat(x.flags.map(f => '⚠️ ' + f), x.missing.map(m => '❔ No ' + m + ' found'), x.timeGuessed ? ['🕔 No time given, set to 5 PM'] : [], x.updated ? ['🔁 Casting updated this request'] : []);
       c.innerHTML = `<div class="kicker">${kindTxt} · ${esc(x.fromName)}</div><h3>${esc(it.project || x.subject)}</h3>
         ${it.due ? `<span class="pill">Due ${esc(new Date(it.due).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</span>` : ''}${it.platform ? `<span class="pill">${esc(it.platform)}</span>` : ''}
-        ${it.shoot ? `<p class="small dim">📅 ${esc(it.shoot)}</p>` : ''}${it.rateInfo ? `<p class="small dim">💵 ${esc(it.rateInfo)}</p>` : ''}
+        ${it.shoot ? `<p class="small dim">📅 ${esc(it.shoot)}</p>` : ''}${x.kind === 'lead' && it.direction ? `<p class="small">${esc(it.direction)}</p>` : ''}${it.rateInfo ? `<p class="small dim">💵 ${esc(it.rateInfo)}</p>` : ''}
         ${why.length ? `<p class="small" style="color:var(--me)">${why.map(esc).join('<br>')}</p>` : ''}
         ${x.kind === 'tape' && x.roles.length > 1 ? `<p class="small">Which role${'s'}? Tap each one you're taping:</p><div class="chips">${x.roles.map((r, i) => `<button class="chip" data-role="${i}" title="${esc(r.desc)}">${esc(r.name)}</button>`).join('')}</div>` : ''}
-        ${!it.due && x.kind !== 'avail' ? `<label class="f">Deadline</label><input type="datetime-local" data-due>` : ''}
-        <div class="row" style="margin-top:10px;gap:8px">${x.kind === 'avail' ? '' : `<button class="primary small" data-add>${x.kind === 'photos' ? 'Add to my list' : 'Add to my list'}</button>`}
+        ${!it.due && x.kind !== 'avail' && x.kind !== 'lead' ? `<label class="f">Deadline</label><input type="datetime-local" data-due>` : ''}
+        <div class="row" style="margin-top:10px;gap:8px">${x.kind === 'avail' ? '' : `<button class="primary small" data-add>${x.kind === 'lead' ? 'I\'m submitting: add it' : 'Add to my list'}</button>`}${x.kind === 'lead' && it.uploadUrl ? `<a class="btn ghost small" href="${esc(it.uploadUrl)}" target="_blank" rel="noopener">Open the post</a>` : ''}
         <a class="btn ghost small" href="${esc(RevGmail.openUrl(x.threadId, profile.gmail))}" target="_blank" rel="noopener">Open the email</a><button class="ghost small" data-no>${x.kind === 'avail' ? 'Got it' : 'Not for me'}</button></div>`;
       const picked = new Set();
       c.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { const i = +b.dataset.role; picked.has(i) ? picked.delete(i) : picked.add(i); b.setAttribute('aria-pressed', picked.has(i)); });
       const add = c.querySelector('[data-add]');
       if (add) add.onclick = () => {
         const d = c.querySelector('[data-due]'); if (d && d.value) x.item.due = d.value;
-        const msg = { id: x.msgId, threadId: x.threadId }, r = { item: x.item, roles: x.roles };
-        if (x.roles.length > 1) { if (!picked.size) return alert('Tap the role (or roles) you want to tape first.'); [...picked].forEach(i => addOrMerge(Object.assign(toAud(r, msg, x.roles[i].name), { groupTitle: x.item.project + ' — ' + x.roles[i].name }))); }
+        const msg = { id: x.msgId, threadId: x.threadId }, r = { item: x.item, roles: x.roles, kind: x.kind };
+        if (x.roles.length > 1) { if (!picked.size) return alert('Tap the role (or roles) you want to tape first.'); [...picked].forEach(i => addOrMerge(Object.assign(toAud(r, msg, x.roles[i].name), { groupTitle: x.item.project + ' · ' + x.roles[i].name }))); }
         else addOrMerge(toAud(r, msg));
         inbox = inbox.filter(y => y !== x); saveInbox(); root.renderToday();
       };
@@ -236,7 +274,7 @@
   /* ================= sides for requests that came by email ================= */
   function sidesNeed(u, el) {
     if (!el) return;
-    el.innerHTML = `<div class="req"><span class="ic">📄</span><div><b>Sides</b><span class="v">${u.platform === 'Casting Networks' ? 'They’re on Casting Networks — download them there, then add them here.' : 'Add the script so the prompter and reader can run. No lines (physical/improv)? Just go.'}</span>
+    el.innerHTML = `<div class="req"><span class="ic">📄</span><div><b>Sides</b><span class="v">${u.platform === 'Casting Networks' ? 'They’re on Casting Networks, download them there, then add them here.' : 'Add the script so the prompter and reader can run. No lines (physical/improv)? Just go.'}</span>
       <div class="row" style="margin-top:6px;gap:6px">${u.uploadUrl ? `<a class="btn ghost small" href="${esc(u.uploadUrl)}" target="_blank" rel="noopener">Open ${esc(u.platform || 'the request')}</a>` : ''}${u.mailThread ? `<a class="btn ghost small" href="${esc(RevGmail.openUrl(u.mailThread, profile.gmail))}" target="_blank" rel="noopener">Open the email</a>` : ''}
       <button class="ghost small" data-sf>Choose file</button><button class="ghost small" data-sp>Paste</button><button class="ghost small" data-sn>No lines</button><input type="file" accept=".pdf,.docx,.txt,.md,application/pdf,text/plain" hidden></div>
       <textarea hidden placeholder="Paste the sides here" style="margin-top:6px"></textarea><button class="primary small" data-ss hidden style="margin-top:6px">Use these sides</button><p class="small msg" hidden></p></div></div>`;
@@ -257,13 +295,16 @@
       <button id="mGmail"></button>
       <button id="mNotify">🔔 Notify me on this device</button>
       <h2>Your data</h2>
-      <p class="small dim">Everything is kept on this device. Updates never erase it — a copy is set aside automatically before each one.</p>
+      <p class="small dim">Everything is kept on this device. Updates never erase it, a copy is set aside automatically before each one.</p>
       <button id="mExport">⬇ Download a backup file</button>
       <button id="mImport">⬆ Restore from a backup file</button><input id="mImportF" type="file" accept="application/json,.json" hidden>
       <button id="mUndo" class="ghost small">↩ Undo the last update (restore the automatic copy)</button>
+      <h2>Help</h2>
+      <a class="btn" href="guide.html" target="_blank" rel="noopener" style="display:block;margin:6px 0">📖 How Revolution works</a>
+      <a class="btn" href="start.html" target="_blank" rel="noopener" style="display:block;margin:6px 0">🧭 Setup guide</a>
       <h2>Help make it better</h2>
       <button id="mFeedback">✉️ Send feedback or report a problem</button>
-      <p class="small dim">Opens an email to the Revolution team with the app version and device type. Nothing from your inbox is included — you choose what to write.</p>`;
+      <p class="small dim">Opens an email to the Revolution team with the app version and device type. Nothing from your inbox is included, you choose what to write.</p>`;
   }
   function wireMenu() {
     const $ = id => document.getElementById(id);
@@ -282,7 +323,7 @@
     $('mFeedback').onclick = () => {
       const diag = ['Version: ' + root.APP_VERSION, 'Device: ' + navigator.userAgent, 'Installed app: ' + (matchMedia('(display-mode: standalone)').matches ? 'yes' : 'no'),
         'Gmail connected: ' + (profile.gmail ? 'yes' : 'no'), 'Auditions on list: ' + root.getAuds().length, 'Waiting in New from email: ' + inbox.length, 'Last problem: ' + (LS.get('rev.lastError', '') || 'none')].join('\n');
-      location.href = 'mailto:' + FEEDBACK + '?subject=' + encodeURIComponent('Revolution feedback (' + root.APP_VERSION + ')') + '&body=' + encodeURIComponent('What happened / what would help:\n\n\n\n— — —\n' + diag);
+      location.href = 'mailto:' + FEEDBACK + '?subject=' + encodeURIComponent('Revolution feedback (' + root.APP_VERSION + ')') + '&body=' + encodeURIComponent('What happened / what would help:\n\n\n\n, , , \n' + diag);
     };
   }
 

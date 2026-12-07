@@ -176,7 +176,7 @@ label.f{display:block;margin:12px 0 4px;color:var(--dim);font-size:14px}
 <main id="tapes" class="wrap" hidden>
   <div class="row"><button class="ghost" id="tapesBack">‹ Today</button></div>
   <h1>My tapes</h1>
-  <p class="dim small">Every finished edit and every keeper you film on this phone stays here until <b>you</b> delete it — closing the app or swiping it away doesn't lose anything. Tap <b>Save</b> to copy one to Files (iCloud Drive › Revolution › Tapes syncs to your Mac).</p>
+  <p class="dim small">Every finished edit and every keeper you film on this phone stays here until <b>you</b> delete it, closing the app or swiping it away doesn't lose anything. Tap <b>Save</b> to copy one to Files (iCloud Drive › Revolution › Tapes syncs to your Mac).</p>
   <p id="storeLine" class="small dim"></p>
   <div id="tapesList"></div>
 </main>
@@ -229,7 +229,7 @@ label.f{display:block;margin:12px 0 4px;color:var(--dim);font-size:14px}
   <button id="mAdd">Add an audition by hand</button>
   <button id="mRaw">Edit a raw video</button>
   <label class="f">Phone camera</label><select id="oCam"><option value="user">Front (see the prompter)</option><option value="environment">Back</option></select>
-  <label class="f">Mic clean-up (noisy places)</label><select id="oClean"><option value="auto">Off (recommended)</option><option value="on">On — very noisy places only</option></select>
+  <label class="f">Mic clean-up (noisy places)</label><select id="oClean"><option value="auto">Off (recommended)</option><option value="on">On, very noisy places only</option></select>
   <label class="f">Phone quality</label><select id="oRes"><option value="1080">1080p (best)</option><option value="720">720p (smaller files)</option></select>
   <label class="f">After I stop talking, wait</label><select id="oPause"><option value="700">0.7 s</option><option value="1100">1.1 s</option><option value="1600">1.6 s</option><option value="2400">2.4 s</option></select>
   <label class="f">Reader speed</label><select id="oRate"><option value="0.9">Slower</option><option value="1">Normal</option><option value="1.1">Faster</option></select>
@@ -447,15 +447,15 @@ async function readFile(f) {
 
 
 /* ---------- auditions arrive from the email reader ---------- */
-const SLATES = { head: 'At the start', tail: 'Tail slate — at the very end', none: 'No slate for this one' };
+const SLATES = { head: 'At the start', tail: 'Tail slate, at the very end', none: 'No slate for this one' };
 function normalize(p, i) {
   const a = { id: p.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), status: 'todo', voices: {} };
   ['project', 'role', 'me', 'source', 'due', 'shoot', 'platform', 'uploadUrl', 'submitNote', 'wardrobe', 'look', 'framing', 'camera', 'direction',
    'character', 'instructions', 'sides', 'slateText', 'rateInfo', 'notes', 'fileName', 'group', 'groupTitle', 'delivery', 'partLabel', 'agentEmail', 'agentName', 'noteDetail', 'castingName', 'groupFile', 'slateFraming', 'task', 'formUrl', 'photoNote', 'mailThread'].forEach(k => a[k] = p[k] != null ? String(p[k]) : '');
-  // one audition can arrive as several pieces (Scene 1, Scene 2, Slate…) — they share a group and are filmed in one sitting
+  // one audition can arrive as several pieces (Scene 1, Scene 2, Slate…), they share a group and are filmed in one sitting
   a.needsSides = !!p.needsSides && !String(a.sides).trim();
   if (!a.group) a.group = a.uploadUrl || a.id;
-  a.isSlate = !String(a.sides).trim() && /(^|[\s_—-])slate\b/i.test(a.project + ' ' + a.fileName);
+  a.isSlate = !String(a.sides).trim() && /(^|[\s_, -])slate\b/i.test(a.project + ' ' + a.fileName);
   if (!a.partLabel) { const m = (a.project + ' ' + a.fileName).match(/\b(?:sc|scene)\s*(\d+)/i); a.partLabel = a.isSlate ? 'Slate' : m ? 'Scene ' + m[1] : ''; }
   a.delivery = a.delivery === 'separate' ? 'separate' : a.delivery === 'single' ? 'single' : '';
   let sl = String(p.slate || '').toLowerCase();
@@ -471,9 +471,9 @@ function normalize(p, i) {
   if (a.due && /^\d{4}-\d\d-\d\d$/.test(a.due)) a.due += 'T17:00';
   a.due = a.due.slice(0, 16);
   a.order = p.order != null ? +p.order : i;
-  // audio-only (voiceover) auditions: no camera, no wardrobe — one audio file
+  // audio-only (voiceover) auditions: no camera, no wardrobe, one audio file
   a.audio = isAudioP(p);
-  // a different task for each take (e.g. Take 1 American accent, Take 2 British) — still ONE audition, ONE card
+  // a different task for each take (e.g. Take 1 American accent, Take 2 British), still ONE audition, ONE card
   a.takeNotes = Array.isArray(p.takeNotes) ? p.takeNotes.map(x => String(x == null ? '' : x).trim()).filter(Boolean).slice(0, 6) : [];
   if (!a.isSlate && a.takeNotes.length > a.takes) a.takes = Math.min(6, a.takeNotes.length);
   // step-by-step slate (close-up → profiles → hands → full body…), and whether casting wants it as ONE continuous shot
@@ -507,8 +507,8 @@ function slateStepsFrom(t, a) {
   if (!t) return [];
   const hits = [], find = (re, step) => { const m = t.match(re); if (m) hits.push(Object.assign({ i: m.index }, step)); };
   find(/profiles?/i, { do: 'Turn to your LEFT profile… hold… then your RIGHT profile… hold. Back to camera.', sec: 6 });
-  find(/\bhands?\b/i, { do: 'Hands up in front of your face — palms to camera… then flip to the backs.', sec: 5 });
-  find(/full[\s-]?(body|length)|head[\s-]?to[\s-]?toe/i, { at: 'Full body', do: 'Full body — arms relaxed at your sides. Hold still, small smile.', sec: 4 });
+  find(/\bhands?\b/i, { do: 'Hands up in front of your face, palms to camera… then flip to the backs.', sec: 5 });
+  find(/full[\s-]?(body|length)|head[\s-]?to[\s-]?toe/i, { at: 'Full body', do: 'Full body, arms relaxed at your sides. Hold still, small smile.', sec: 4 });
   if (!hits.length) return [];
   const startAt = /waist[\s-]?up|mid[\s-]?shot|\bmedium\b(?![\s-]?close)/i.test(t) && !/close[\s-]?up/i.test(t) ? 'Waist up' : /close[\s-]?up|chest[\s-]?up|shoulders?[\s-]?up|head[\s-]?and[\s-]?shoulders|medium close/i.test(t) ? 'Close-up' : '';
   const first = { at: startAt, say: a.slateText, do: /smile/i.test(t) ? 'Smile' : '', sec: 0 };
@@ -594,11 +594,11 @@ function resolveMe(a, p) {
 }
 /* ---------- auditions = groups of pieces (Scene 1, Scene 2, Slate…) ---------- */
 let gorder = store.get('st3.gorder', {});           // only set when YOU move something
-let skipped = new Set(store.get('st3.skip', [])), nowKey = store.get('st3.now', '');    // "skip for now" — the prescribed order itself never changes
+let skipped = new Set(store.get('st3.skip', [])), nowKey = store.get('st3.now', '');    // "skip for now", the prescribed order itself never changes
 const saveSkip = () => store.set('st3.skip', [...skipped]);
 function groupTitle(g) {
   const h = g.units[0]; if (h.groupTitle) return h.groupTitle;
-  const t = (h.project || 'Audition').replace(/\s*[—–-]?\s*\b(sc(ene)?\s*\d+|slate)\b\s*$/i, '').trim();
+  const t = (h.project || 'Audition').replace(/\s*[,·–-]?\s*\b(sc(ene)?\s*\d+|slate)\b\s*$/i, '').trim();
   return t || h.project || 'Audition';
 }
 function groupStatus(g) {
@@ -650,15 +650,15 @@ function deliveryLine(g) {
     ? `${n} separate files, uploaded in this order (casting asked for it): ${g.units.map(u => u.fileName || u.partLabel).join(', ')}`
     : `Edited into ONE video: ${g.units.map(u => u.partLabel || 'part').join(' + ')}`;
 }
-const stepShort = (x, prev) => (prev && prev.at === x.at ? '' : x.at.toUpperCase() + ': ') + (x.say ? 'name' + (/smile/i.test(x.do) ? ' + smile' : '') : /profile/i.test(x.do) ? 'profiles' : /\bhands?\b/i.test(x.do) ? 'hands' : x.at === 'Full body' && (!prev || prev.at !== x.at) ? 'hold' : x.do.split(/[.,;—]/)[0].trim().toLowerCase().slice(0, 28));
+const stepShort = (x, prev) => (prev && prev.at === x.at ? '' : x.at.toUpperCase() + ': ') + (x.say ? 'name' + (/smile/i.test(x.do) ? ' + smile' : '') : /profile/i.test(x.do) ? 'profiles' : /\bhands?\b/i.test(x.do) ? 'hands' : x.at === 'Full body' && (!prev || prev.at !== x.at) ? 'hold' : x.do.split(/[.,;, ]/)[0].trim().toLowerCase().slice(0, 28));
 function slatePlan(u) {
   if (!u || u.slate === 'none') return '';
   const where = u.slate === 'tail' ? 'Slate at the END (tail slate)' : 'Slate at the beginning';
-  if (u.audio) return where + ' — say it into the mic.';
+  if (u.audio) return where + ', say it into the mic.';
   const st = u.slateSteps || [];
   if (st.length > 1) {
     const moves = st.some((x, i) => i && x.at !== st[i - 1].at);
-    return `${where}, ${st.length} steps: ${st.map((x, i) => stepShort(x, st[i - 1])).join(' → ')}.` + (moves ? (u.slateOneShot ? ' ONE continuous shot (casting asked) — walk briskly between your marks.' : ' The walk between marks gets cut out.') : '');
+    return `${where}, ${st.length} steps: ${st.map((x, i) => stepShort(x, st[i - 1])).join(' → ')}.` + (moves ? (u.slateOneShot ? ' ONE continuous shot (casting asked), walk briskly between your marks.' : ' The walk between marks gets cut out.') : '');
   }
   return `${where} · ${slateLook(u)}.`;
 }
@@ -666,7 +666,7 @@ const numWord = n => ['zero', 'one', 'two', 'three', 'four', 'five', 'six'][n] |
 const capFirst = t => t.charAt(0).toUpperCase() + t.slice(1);
 function planLines(g) {
   const L = [], us = g.units, sl = us.find(u => u.isSlate) || us.find(u => u.slate !== 'none'), sc = us.filter(u => !u.isSlate), audio = us.some(u => u.audio);
-  if (audio) L.push('🎙 AUDIO ONLY — no camera, no wardrobe. Phone 6–8 in from your mouth, slightly off to the side; closet or soft room.');
+  if (audio) L.push('🎙 AUDIO ONLY, no camera, no wardrobe. Phone 6–8 in from your mouth, slightly off to the side; closet or soft room.');
   if (sl) L.push('🪧 ' + slatePlan(sl)); else L.push('🪧 No slate.');
   if (sc.length === 1) {
     const u = sc[0], lines = parseScript(u.sides || '').chars.length > 0;
@@ -693,7 +693,7 @@ function voicePill() {
   if (Voice.state === 'ready' && Reader.state === 'ready') return '<span id="vp" class="vpill on">🎙 Voice + reader ready</span>';
   if (Voice.state === 'ready') return `<span id="vp" class="vpill">${Reader.state === 'error' ? '🎙 Voice ready · reader off' : '🎙 Voice ready · reader setting up…'}</span>`;
   if (Voice.state === 'loading') return `<span id="vp" class="vpill">🎙 ${Voice.pct >= 100 ? 'Voice: almost ready…' : 'Setting up voice… ' + (Voice.pct || 0) + '%'}</span>`;
-  if (Voice.state === 'error') return '<span id="vp" class="vpill">🎙 Voice off — buttons work</span>';
+  if (Voice.state === 'error') return '<span id="vp" class="vpill">🎙 Voice off, buttons work</span>';
   return '<span id="vp"></span>';
 }
 async function renderToday() {
@@ -711,7 +711,7 @@ async function renderToday() {
     const allDone = false;
     box.innerHTML = allDone
       ? `<div class="big-done">FINALLY! You're finished.<br>Go live life away from all this now.<br>Thank you. 🎉</div>`
-      : `<div class="card"><h3>Everything's filmed 🎬</h3><p>${finals.length ? 'Phone tapes are waiting in <b>Review &amp; submit</b>. ' : ''}${gs.some(x => x.status === 'filmed') ? 'Camera tapes: use <b>Edit a raw video</b> (menu) with the file from your camera — it trims and lines them up for you to approve.' : ''}</p></div>`;
+      : `<div class="card"><h3>Everything's filmed 🎬</h3><p>${finals.length ? 'Phone tapes are waiting in <b>Review &amp; submit</b>. ' : ''}${gs.some(x => x.status === 'filmed') ? 'Camera tapes: use <b>Edit a raw video</b> (menu) with the file from your camera, it trims and lines them up for you to approve.' : ''}</p></div>`;
   } else {
     const cur = g.units.find(u => u.status === 'todo') || g.units[0];
     const p = parseScript(cur.sides || ''); if (!cur.me || !p.chars.some(c => c.key === cur.me)) { cur.me = resolveMe(cur, p); saveAll(); }
@@ -723,7 +723,7 @@ async function renderToday() {
       <h3>${esc(g.title)}</h3>
       <span class="pill ${d.cls}">${esc(d.txt)}</span>${cur.platform ? `<span class="pill">${esc(cur.platform)}</span>` : ''}${mins ? `<span class="pill">⏱ about ${mins} min</span>` : ''}
       ${g.units.length > 1 ? partsHtml(g, cur) : ''}${planHtml(g)}${g.status === 'partial' ? `<p class="ok-msg small">Only what's missing gets filmed: <b>${esc(leftToDo(g))}</b>. Everything else is kept and drops back into the edit.</p>` : ''}
-      ${cur.audio ? '' : req('👕', 'Wardrobe', cur.wardrobe || 'Not specified — solid, simple top that suits the role; no logos or busy patterns', true)}
+      ${cur.audio ? '' : req('👕', 'Wardrobe', cur.wardrobe || 'Not specified, solid, simple top that suits the role; no logos or busy patterns', true)}
       ${cur.audio ? '' : req('💇', 'Look', cur.look)}
       ${cur.audio ? req('🎙', 'Mic', 'Airplane mode on. Phone propped 6–8 inches from your mouth, a little off to the side (no popping). Soft room or closet. Don’t touch the phone while it records.', true) : req('🎥', 'Camera', [cur.framing, cur.camera].filter(Boolean).join(' · '))}
       ${req('🎬', 'Direction', cur.isSlate ? '' : (cur.direction || cur.character))}${!cur.isSlate && cur.takeNotes && cur.takeNotes.length ? req('🔁', 'Each take', cur.takeNotes.map((x, i) => 'Take ' + (i + 1) + ': ' + x).join('\n')) : ''}
@@ -732,13 +732,13 @@ async function renderToday() {
       ${g.units.some(u => u.audio) ? '<div class="small dim" style="margin:8px 0 0">🎙 Records sound only, on the phone. The finished file is an MP3.</div>' : Rev.profile().camera !== 'pocket-ready' ? '' : `<div class="seg2"><button data-m="pocket" aria-pressed="${opts.mode === 'pocket'}">🎥 Pocket 3</button><button data-m="phone" aria-pressed="${opts.mode === 'phone'}">📱 Phone camera</button></div>`}
       <button class="go" id="goBtn">${g.status === 'partial' ? 'PICK UP WHERE I LEFT OFF' : "LET'S DO IT"}</button>
       <div class="row" style="margin-top:10px;justify-content:space-between;align-items:center"><button class="ghost small" id="rehBtn">Rehearse first</button>${voicePill()}<button class="ghost small" id="skipBtn">Skip for now ›</button></div>
-      <div class="row" style="margin-top:4px;justify-content:center"><button class="ghost small" id="elseBtn">✓ Already sent it another way — clear it</button></div>`;
+      <div class="row" style="margin-top:4px;justify-content:center"><button class="ghost small" id="elseBtn">✓ Already sent it another way, clear it</button></div>`;
     box.append(c); Rev.sidesNeed(cur, c.querySelector('#sidesNeed'));
     c.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { opts.mode = b.dataset.m; saveAll(); renderToday(); });
     c.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => moveGroup(g, +b.dataset.mv));
     if (needWho) {
       const pp = parseScript(needWho.sides || ''), w = c.querySelector('#whoBox');
-      w.innerHTML = `<p class="small" style="color:var(--me)">${esc(needWho.partLabel || 'This scene')}: I couldn't tell which part is yours — tap it once:</p><div class="chips"></div>`;
+      w.innerHTML = `<p class="small" style="color:var(--me)">${esc(needWho.partLabel || 'This scene')}: I couldn't tell which part is yours, tap it once:</p><div class="chips"></div>`;
       pp.chars.forEach(ch => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = ch.name; b.onclick = () => { needWho.me = ch.key; saveAll(); renderToday(); }; w.querySelector('.chips').append(b); });
       $('goBtn').disabled = true;
     }
@@ -753,12 +753,12 @@ async function renderToday() {
   renderPhotos(); renderDone(fin);
   const rest = gs.filter(x => x !== g && x.status !== 'approved'); $('rest').textContent = ''; $('restH').hidden = !rest.length;
   rest.forEach(x => {
-    const d = dueInfo(x.due), st = { filmed: '<span class="pill ok">Filmed on Pocket 3 — finish on Mac</span>', shot: '<span class="pill ok">Filmed — finishing the edit</span>', taped: '<span class="pill ok">Ready to review</span>', approved: '<span class="pill ok">Submitted ✓</span>', partial: '<span class="pill due">Started — pick up any time</span>' }[x.status] || '';
+    const d = dueInfo(x.due), st = { filmed: '<span class="pill ok">Filmed on Pocket 3, finish on Mac</span>', shot: '<span class="pill ok">Filmed, finishing the edit</span>', taped: '<span class="pill ok">Ready to review</span>', approved: '<span class="pill ok">Submitted ✓</span>', partial: '<span class="pill due">Started, pick up any time</span>' }[x.status] || '';
     const c = document.createElement('div'); c.className = 'card';
     const h = x.units.find(u => u.status === 'todo') || x.units[0];
     c.innerHTML = `<div class="ghd"><h3 class="grow">${esc(x.title)}</h3><div class="qctl"><button data-mv="-1" aria-label="Move up">↑</button><button data-mv="1" aria-label="Move down">↓</button></div></div>${st}<span class="pill ${openG(x) ? d.cls : ''}">${esc(d.txt)}</span>${skipped.has(x.key) && openG(x) ? '<span class="pill">Skipped for now</span>' : ''}
       ${x.units.length > 1 ? partsHtml(x) : ''}${openG(x) ? `<p class="small dim">${esc(planLines(x).filter(l => !/^🎙/.test(l)).join('  '))}</p>` : ''}${openG(x) && h.wardrobe && !h.audio ? `<p class="small dim">👕 ${esc(h.wardrobe)}</p>` : ''}${openG(x) && h.audio ? '<p class="small dim">🎙 Audio only</p>' : ''}
-      ${openG(x) ? '<div class="row" style="justify-content:space-between"><button class="ghost small" data-now>▶ Do this one now</button><button class="ghost small" data-sent>✓ Sent it another way</button><button class="ghost small" data-pass>Not doing this one</button></div>' : '<button class="ghost small" data-sent>✓ Already submitted — clear it</button>'}`;
+      ${openG(x) ? '<div class="row" style="justify-content:space-between"><button class="ghost small" data-now>▶ Do this one now</button><button class="ghost small" data-sent>✓ Sent it another way</button><button class="ghost small" data-pass>Not doing this one</button></div>' : '<button class="ghost small" data-sent>✓ Already submitted, clear it</button>'}`;
     c.querySelectorAll('[data-mv]').forEach(b => b.onclick = e => { e.stopPropagation(); moveGroup(x, +b.dataset.mv); });
     const pass = c.querySelector('[data-pass]');
     if (pass) pass.onclick = e => { e.stopPropagation(); if (!confirm('Take “' + x.title + '” off your list? (Nothing is sent to anyone. It stays under Recently finished for 48 h.)')) return; markDone(x.units, 'pass'); saveAll(); renderToday(); };
@@ -776,20 +776,20 @@ function renderPhotos() {
   const box = $('photoBox'); box.textContent = '';
   auds.filter(a => a.task && !isDone(a)).forEach(a => {
     const d = dueInfo(a.due), c = document.createElement('div'); c.className = 'card';
-    c.innerHTML = `<div class="kicker">📸 PHOTOS + FORM — NO TAPE</div><h3>${esc(a.groupTitle || a.project || 'Photo request')}</h3>${a.due ? `<span class="pill ${d.cls}">${esc(d.txt)}</span>` : ''}${a.shoot ? `<p class="small dim">📅 ${esc(a.shoot)}</p>` : ''}
+    c.innerHTML = `<div class="kicker">${a.task === 'lead' ? '📣 CASTING CALL' : '📸 PHOTOS + FORM, NO TAPE'}</div><h3>${esc(a.groupTitle || a.project || 'Photo request')}</h3>${a.due ? `<span class="pill ${d.cls}">${esc(d.txt)}</span>` : ''}${a.shoot ? `<p class="small dim">📅 ${esc(a.shoot)}</p>` : ''}
       ${req('🖼', 'Send', a.photoNote || 'Current digitals')}${a.rateInfo ? req('💵', 'Rate', a.rateInfo) : ''}${a.direction ? req('📝', 'Notes', a.direction) : ''}
-      <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">${a.uploadUrl ? `<a class="btn ghost small" href="${esc(a.uploadUrl)}" target="_blank" rel="noopener">⬆ Upload photos</a>` : ''}${a.formUrl ? `<a class="btn ghost small" href="${esc(a.formUrl)}" target="_blank" rel="noopener">📝 Fill the form</a>` : ''}<button class="ghost small" data-pdone>✓ Done — clear it</button><button class="ghost small" data-ppass>Not doing this one</button></div>`;
+      <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">${a.uploadUrl ? `<a class="btn ghost small" href="${esc(a.uploadUrl)}" target="_blank" rel="noopener">⬆ Upload photos</a>` : ''}${a.formUrl ? `<a class="btn ghost small" href="${esc(a.formUrl)}" target="_blank" rel="noopener">📝 Fill the form</a>` : ''}<button class="ghost small" data-pdone>✓ Done, clear it</button><button class="ghost small" data-ppass>Not doing this one</button></div>`;
     c.querySelector('[data-pdone]').onclick = () => { markDone([a], 'submitted'); saveAll(); renderToday(); };
     c.querySelector('[data-ppass]').onclick = () => { markDone([a], 'pass'); saveAll(); renderToday(); };
     box.append(c);
   });
 }
-// Recently finished: everything you submitted, cleared or passed on in the last 48 h — watch it, reopen it to fix, or redo it
+// Recently finished: everything you submitted, cleared or passed on in the last 48 h, watch it, reopen it to fix, or redo it
 let doneOpen = false;
 function renderDone(fin) {
   const box = $('doneBox'); box.textContent = ''; if (!fin.length) return;
   const head = document.createElement('button'); head.className = 'ghost doneHead';
-  head.innerHTML = `${doneOpen ? '▾' : '▸'} ✓ Recently finished (${fin.length}) <span class="small dim">— kept 48 h so you can fix anything</span>`;
+  head.innerHTML = `${doneOpen ? '▾' : '▸'} ✓ Recently finished (${fin.length}) <span class="small dim">,  kept 48 h so you can fix anything</span>`;
   head.onclick = () => { doneOpen = !doneOpen; renderDone(finishedGroups()); }; box.append(head);
   if (!doneOpen) return;
   fin.forEach(g => {
@@ -1002,7 +1002,7 @@ const Voice = {
 };
 function voiceTick() {
   const el = $('vp'); if (el) el.outerHTML = voicePill();
-  const m = $('mVoice'); if (m) m.textContent = (Reader.state === 'ready' ? '🗣 Reader voices: ready. ' : Reader.state === 'loading' ? '🗣 Reader voices: setting up… ' : Reader.state === 'error' ? '🗣 Reader voices unavailable (' + Reader.err + '). ' : '') + (Voice.state === 'ready' ? '🎙 Voice commands: ready (on-device)' : Voice.state === 'loading' ? `🎙 Voice commands: setting up… ${Voice.pct}% (one-time download)` : Voice.state === 'error' ? '🎙 Voice commands unavailable (' + Voice.err + ') — the on-screen buttons do everything.' : '');
+  const m = $('mVoice'); if (m) m.textContent = (Reader.state === 'ready' ? '🗣 Reader voices: ready. ' : Reader.state === 'loading' ? '🗣 Reader voices: setting up… ' : Reader.state === 'error' ? '🗣 Reader voices unavailable (' + Reader.err + '). ' : '') + (Voice.state === 'ready' ? '🎙 Voice commands: ready (on-device)' : Voice.state === 'loading' ? `🎙 Voice commands: setting up… ${Voice.pct}% (one-time download)` : Voice.state === 'error' ? '🎙 Voice commands unavailable (' + Voice.err + '), the on-screen buttons do everything.' : '');
 }
 // Same shape as the browser's SpeechRecognition, so the line-following and keeper logic run unchanged.
 class LocalSR {
@@ -1052,7 +1052,7 @@ async function openMedia(withCam) {
   if (withCam) { const c = $('cam'); c.srcObject = stream; c.classList.toggle('mirror', opts.cam === 'user'); c.onloadedmetadata = c.onresize = placeCam; await c.play().catch(() => {}); placeCam(); }
 }
 // The background-noise level is re-measured all the time (not just once at the start), so a generator starting up,
-// a truck going by or a quieter room never leaves the app thinking you're still talking — or never talking.
+// a truck going by or a quieter room never leaves the app thinking you're still talking, or never talking.
 let floorT = null, floorHist = [];
 function startFloorTracker() {
   clearInterval(floorT); floorHist = [];
@@ -1124,9 +1124,9 @@ function drawStep() {
   $('pWho').textContent = part + (s.k === 'slate' && s.multi ? (A.slate === 'tail' ? 'Tail slate' : 'Slate') + ' · step ' + s.n + ' of ' + s.of + ' · ' + s.at.toUpperCase() + ' MARK' : s.k === 'slate' ? (A.slate === 'tail' ? 'Tail slate' : 'Slate') + ' · ' + slateLook(A) : s.k === 'free' ? 'Your take' : s.k === 'me' ? 'You · ' + nice(s.who) : s.k === 'dir' ? 'Direction' : nice(s.who));
   $('pWho').classList.toggle('me', me); $('pText').classList.toggle('me', me);
   $('pText').textContent = s.k === 'dir' ? '(' + s.text + ')' : s.text; $('pText').scrollTop = 0;
-  if (s.multi) { const nx = run.steps[run.i + 1] && run.steps[run.i + 1].multi ? run.steps[run.i + 1] : null; $('pNext').textContent = nx ? (nx.at !== s.at ? 'Then: move to your ' + nx.at.toUpperCase() + ' mark' : 'Then: ' + (nx.act || nx.text).slice(0, 90)) : 'Last step — the slate ends by itself'; return; }
+  if (s.multi) { const nx = run.steps[run.i + 1] && run.steps[run.i + 1].multi ? run.steps[run.i + 1] : null; $('pNext').textContent = nx ? (nx.at !== s.at ? 'Then: move to your ' + nx.at.toUpperCase() + ' mark' : 'Then: ' + (nx.act || nx.text).slice(0, 90)) : 'Last step, the slate ends by itself'; return; }
   $('pNext').textContent = nx ? (nx.k === 'me' ? 'Then you: ' + nx.text.slice(0, 110) : nx.k === 'dir' ? '' : 'Then ' + nice(nx.who || '') + ': ' + nx.text.slice(0, 110))
-    : (s.k === 'slate' || s.k === 'free' ? (canListen() ? 'Say “that’s a keeper” when done — or tap ■ Stop take' : 'Tap ■ Stop take when done') : 'End of scene');
+    : (s.k === 'slate' || s.k === 'free' ? (canListen() ? 'Say “that’s a keeper” when done, or tap ■ Stop take' : 'Tap ■ Stop take when done') : 'End of scene');
 }
 function drawTally() {
   const t = $('tally'); t.textContent = ''; if (!run || run.mode === 'rehearse') return;
@@ -1185,30 +1185,30 @@ async function startSession(g, mode) {
   try { run.lock = await navigator.wakeLock.request('screen'); } catch (e) {}
   setUnit(0);
   run.sr = canListen();
-  hint('One second of quiet — checking the room…'); const lv = [];
+  hint('One second of quiet, checking the room…'); const lv = [];
   for (let j = 0; j < 10; j++) { lv.push(level()); await sleep(100); if (!run) return; }
   lv.sort((x, y) => x - y); floorLvl = Math.min(0.02, Math.max(0.00005, lv[2] || 0.0002)); hint('');
   if (mode === 'rehearse') { run.kind = 'scene'; run.steps = rehearseSteps(); if (run.sr) startTakeSR(); return play(0); }
   frameUp();
 }
 
-/* ---------- set your shot (phone) / start the camera (Pocket 3) — nothing records until you say so ---------- */
+/* ---------- set your shot (phone) / start the camera (Pocket 3), nothing records until you say so ---------- */
 function frameUp(reframe) {
   run.framing = true; run.land = innerWidth > innerHeight; run.reframe = !!reframe;
   tapeChrome(false); $('frameUI').hidden = false; $('frameGrid').hidden = run.mode !== 'phone' || run.audio;
   const first = nextKind() || 'scene', takeSpec = [A.framing, A.camera].filter(Boolean).join(' · ');
-  const spec = first === 'slate' ? '🪧 SLATE FIRST — ' + slateLook(A).toUpperCase() + '.  Then your takes: ' + (A.framing || 'take framing') + ' (I’ll stop so you can reset the camera).' : (A.slate === 'tail' ? (A.framing || '') + '.  Tail slate after: ' + slateLook(A) + ' (I’ll stop so you can reset the camera).' : takeSpec);
+  const spec = first === 'slate' ? '🪧 SLATE FIRST, ' + slateLook(A).toUpperCase() + '.  Then your takes: ' + (A.framing || 'take framing') + ' (I’ll stop so you can reset the camera).' : (A.slate === 'tail' ? (A.framing || '') + '.  Tail slate after: ' + slateLook(A) + ' (I’ll stop so you can reset the camera).' : takeSpec);
   if (run.audio) { frameUpAudio(reframe); return; }
-  $('frameTitle').textContent = reframe ? (first === 'slate' ? '🪧 Set up the SLATE — ' + slateLook(A).toUpperCase() : '🎬 Set up your TAKES — ' + (A.framing || 'take framing').toUpperCase() + (A.partLabel ? ' · ' + A.partLabel : '')) : run.mode === 'phone' ? '📐 Set your shot' : '🎥 Press record on the Pocket 3';
+  $('frameTitle').textContent = reframe ? (first === 'slate' ? '🪧 Set up the SLATE, ' + slateLook(A).toUpperCase() : '🎬 Set up your TAKES, ' + (A.framing || 'take framing').toUpperCase() + (A.partLabel ? ' · ' + A.partLabel : '')) : run.mode === 'phone' ? '📐 Set your shot' : '🎥 Press record on the Pocket 3';
   $('frameSpec').textContent = reframe ? (first === 'slate' ? 'Next up is the SLATE: ' + (A.slateText || '') + '.  ' : 'Next up are your takes.  ') + 'Check your frame, then tap ROLL' + (canListen() ? ' (or say “ready”).' : '.')
     : (run.mode === 'phone' ? 'Prop the phone, frame yourself, then tap ROLL' : 'Point it at your mark and start recording, then tap ROLL')
     + (canListen() ? ' (or say “ready”).' : '.') + (spec ? '  ' + spec : '') + (run.units.length > 1 ? '  ·  ' + run.units.length + ' pieces in this sitting.' : '');
-  if (!reframe && run.mode !== 'phone') $('frameSpec').textContent += '\n\n' + planLines(run.g).join('\n');   // phone: keep the preview big — the plan is on the card
+  if (!reframe && run.mode !== 'phone') $('frameSpec').textContent += '\n\n' + planLines(run.g).join('\n');   // phone: keep the preview big, the plan is on the card
   slateMarksBox(first === 'slate' ? A : null);
   $('fFlip').hidden = run.mode !== 'phone'; $('fBeep').hidden = run.mode !== 'pocket';
   $('fBeep').onclick = beepCheck;
   requestAnimationFrame(placeCam);
-  const check = () => { if (run.mode !== 'phone') return; const wantLand = /landscape|horizontal/i.test(spec + ' ' + A.direction), land = innerWidth > innerHeight; $('frameWarn').textContent = wantLand && !land ? '↻ Turn your phone sideways — casting wants LANDSCAPE.' : ''; };
+  const check = () => { if (run.mode !== 'phone') return; const wantLand = /landscape|horizontal/i.test(spec + ' ' + A.direction), land = innerWidth > innerHeight; $('frameWarn').textContent = wantLand && !land ? '↻ Turn your phone sideways, casting wants LANDSCAPE.' : ''; };
   check();
   run.onResize = async () => {
     check(); if (!run || !run.framing || run.mode !== 'phone') return;
@@ -1222,17 +1222,17 @@ function frameUp(reframe) {
   listenFor(v => { if (v.type === 'again') roll(); });
 }
 // how far from the lens each slate position is (6'1", phone or Pocket 3 at chest height, normal wide lens)
-const MARK_DIST = { 'Close-up': 'about 3 ft from the lens', 'Waist up': 'about 5 ft', 'Full body': 'about 9–10 ft — head to toe with a little room' };
+const MARK_DIST = { 'Close-up': 'about 3 ft from the lens', 'Waist up': 'about 5 ft', 'Full body': 'about 9–10 ft, head to toe with a little room' };
 function slateMarksBox(u) {
   let b = $('slateMarks'); if (!b) { b = document.createElement('div'); b.id = 'slateMarks'; $('frameSpec').after(b); }
   b.textContent = '';
   const st = u && u.slateSteps || []; const pos = [...new Set(st.map(x => x.at))];
   if (!u || pos.length < 2) return;
-  b.innerHTML = `<b>🪧 Tape a mark on the floor for each:</b> ${pos.map((p, i) => `${i + 1}. <b>${esc(p.toUpperCase())}</b> ${esc((MARK_DIST[p] || 'where casting asked').replace(/^about /, '≈ ').replace(/ —.*/, ''))}`).join(' · ')}. Frame for the <b>${esc(pos.includes('Full body') ? 'FULL BODY' : pos[pos.length - 1].toUpperCase())}</b> mark; step in for the closer shots. I’ll call every step and when to move. ${u.slateOneShot ? '<b>Casting wants ONE continuous shot</b> — the walk stays in, keep it brisk.' : 'The walk gets cut out.'}`;
+  b.innerHTML = `<b>🪧 Tape a mark on the floor for each:</b> ${pos.map((p, i) => `${i + 1}. <b>${esc(p.toUpperCase())}</b> ${esc((MARK_DIST[p] || 'where casting asked').replace(/^about /, '≈ ').replace(/ , .*/, ''))}`).join(' · ')}. Frame for the <b>${esc(pos.includes('Full body') ? 'FULL BODY' : pos[pos.length - 1].toUpperCase())}</b> mark; step in for the closer shots. I’ll call every step and when to move. ${u.slateOneShot ? '<b>Casting wants ONE continuous shot</b>, the walk stays in, keep it brisk.' : 'The walk gets cut out.'}`;
 }
 function frameUpAudio(reframe) {
   slateMarksBox(null);
-  $('frameTitle').textContent = '🎙 Mic check — audio only';
+  $('frameTitle').textContent = '🎙 Mic check, audio only';
   $('frameSpec').textContent = 'Phone 6–8 inches from your mouth, a little off to the side. Soft room or closet, airplane mode on. Say a line at full performance volume, then tap ROLL' + (canListen() ? ' (or say “ready”).' : '.') + (reframe ? '' : '\n\n' + planLines(run.g).join('\n'));
   $('fFlip').hidden = true; $('fBeep').hidden = true; $('frameWarn').textContent = '';
   run.onResize = () => {}; addEventListener('resize', run.onResize);
@@ -1278,7 +1278,7 @@ async function nextTake(quick) {
   run.cmdMark = 0;
   const tn = run.takes.filter(t => t.kind === 'scene').length;
   const tnote = kind === 'scene' ? takeNote() : '';
-  for (let k = quick ? 2 : 3; k > 0; k--) { $('tapeMsg').textContent = k; hint(kind === 'slate' ? 'Slate coming up' + (run.steps.length > 1 ? ' — ' + run.steps.length + ' steps, I’ll call each one' : '') : (A.partLabel ? A.partLabel + ' · ' : '') + 'Take ' + tn + (tnote ? ' — ' + tnote : '') + (run.sr ? ' · say “start over” any time' : '')); await sleep(quick ? 500 : 650); if (!run || tok !== run.tok) return; }
+  for (let k = quick ? 2 : 3; k > 0; k--) { $('tapeMsg').textContent = k; hint(kind === 'slate' ? 'Slate coming up' + (run.steps.length > 1 ? ', ' + run.steps.length + ' steps, I’ll call each one' : '') : (A.partLabel ? A.partLabel + ' · ' : '') + 'Take ' + tn + (tnote ? ', ' + tnote : '') + (run.sr ? ' · say “start over” any time' : '')); await sleep(quick ? 500 : 650); if (!run || tok !== run.tok) return; }
   run.cmdMark = takeWords().length;
   $('tapeMsg').textContent = ''; hint('');
   if (run.mode === 'phone') startRecorder();
@@ -1316,7 +1316,7 @@ function speechOnsetBefore(T) {
 }
 function waitForCall() {
   if (!run || !run.inTake) return;
-  hint(canListen() ? (Voice.state === 'ready' || !LocalSR ? 'Rolling — say “that’s a keeper” (or “cut”) when you’re done, or tap ■' : '🎙 Voice is still loading — tap ✓ Keeper or ■ when you’re done') : 'Rolling — tap ✓ Keeper or ■ Stop take when you’re done');
+  hint(canListen() ? (Voice.state === 'ready' || !LocalSR ? 'Rolling, say “that’s a keeper” (or “cut”) when you’re done, or tap ■' : '🎙 Voice is still loading, tap ✓ Keeper or ■ when you’re done') : 'Rolling, tap ✓ Keeper or ■ Stop take when you’re done');
 }
 function waitForActor(tok, slate) {
   return new Promise(done => {
@@ -1337,7 +1337,7 @@ async function play(i) {
   if (!s) { if (run.mode === 'rehearse') return endRehearsal(); return waitForCall(); }   // a take only ends when YOU end it
   if (s.k === 'slate' && s.multi) return slateStep(i, tok);
   if (s.k === 'slate' && run.mode === 'rehearse') { if (await (run.sr ? waitForLineSR(tok, s.text, false) : waitForActor(tok, false))) play(i + 1); return; }   // rehearsal: say it, move on
-  if (s.k === 'slate' || s.k === 'free') return waitForCall();          // slate / physical take: rolls until you say “that's a keeper” (or “cut”) or tap ■ — never on a pause
+  if (s.k === 'slate' || s.k === 'free') return waitForCall();          // slate / physical take: rolls until you say “that's a keeper” (or “cut”) or tap ■, never on a pause
   if (s.k === 'me') { if (await (run.sr ? waitForLineSR(tok, s.text, false) : waitForActor(tok, false))) play(i + 1); return; }
   if (s.k === 'dir') { await sleep(1300); if (run && tok === run.tok) play(i + 1); return; }   // directions show on screen; they aren't read aloud
   run.speaking = true;
@@ -1378,8 +1378,8 @@ async function slateMove(s, nx, tok) {
   const t = run.takes[run.takes.length - 1];
   run.moving = true; run.stepSkip = false;
   $('pWho').textContent = 'Move'; $('pWho').classList.add('me'); $('pText').classList.add('me');
-  $('pText').textContent = `Step ${back ? 'BACK' : 'IN'} to your ${nx.at.toUpperCase()} mark` + (MARK_DIST[nx.at] ? ` (${MARK_DIST[nx.at].replace(/ —.*/, '')})` : '');
-  $('pNext').textContent = run.mode === 'rehearse' ? 'Rehearsal: walk to your mark.' : cut ? 'This walk is cut out of the tape — no rush. Tap the text when you’re set.' : 'Casting wants one continuous shot — walk briskly, it stays on tape.';
+  $('pText').textContent = `Step ${back ? 'BACK' : 'IN'} to your ${nx.at.toUpperCase()} mark` + (MARK_DIST[nx.at] ? ` (${MARK_DIST[nx.at].replace(/ , .*/, '')})` : '');
+  $('pNext').textContent = run.mode === 'rehearse' ? 'Rehearsal: walk to your mark.' : cut ? 'This walk is cut out of the tape, no rush. Tap the text when you’re set.' : 'Casting wants one continuous shot, walk briskly, it stays on tape.';
   let gapFrom = null;
   if (cut && run.mode === 'phone' && recording) gapFrom = Math.max(0, (Date.now() - recStart) / 1000 - 0.15);
   if (cut && run.mode === 'pocket') { $('tapeMsg').textContent = '⏸'; await marker('end'); }
@@ -1387,7 +1387,7 @@ async function slateMove(s, nx, tok) {
   for (let k = secs; k > 0; k--) { $('tapeMsg').textContent = k; await sleepOrSkip(1000); if (!run || tok !== run.tok) { run && (run.moving = false); return false; } if (run.stepSkip) break; }
   $('tapeMsg').textContent = ''; run.moving = false;
   if (gapFrom != null && t) (t.gaps = t.gaps || []).push([+gapFrom.toFixed(2), +((Date.now() - recStart) / 1000 + 0.25).toFixed(2)]);
-  if (cut && run.mode === 'pocket') { $('pNext').textContent = 'Hold still — rolling again…'; run.takes.push({ n: run.takes.length + 1, kind: 'slate', keep: null, att: t ? t.att : run.att, part: true }); await marker('start'); }
+  if (cut && run.mode === 'pocket') { $('pNext').textContent = 'Hold still, rolling again…'; run.takes.push({ n: run.takes.length + 1, kind: 'slate', keep: null, att: t ? t.att : run.att, part: true }); await marker('start'); }
   return !!run && tok === run.tok;
 }
 // tap the prompter / › during a slate step = “done with this step”
@@ -1420,8 +1420,8 @@ async function endTake() {
     const blob = await stopRecorder(); t.dur = (Date.now() - recStart) / 1000;
     if (blob && blob.size) {
       t.vid = 'take-' + A.id + '-' + Date.now();
-      try { await putVid({ id: t.vid, aid: A.id, kind: 'take', name: fileBase(A) + ' — take ' + t.n, title: run.g.title, part: A.partLabel, cut: t.cut || null, blob, at: Date.now() }); }
-      catch (e) { t.vid = null; hint('Couldn’t save that take to the phone — storage full?'); }
+      try { await putVid({ id: t.vid, aid: A.id, kind: 'take', name: fileBase(A) + ', take ' + t.n, title: run.g.title, part: A.partLabel, cut: t.cut || null, blob, at: Date.now() }); }
+      catch (e) { t.vid = null; hint('Couldn’t save that take to the phone, storage full?'); }
     }
   }
   if (run.mode === 'pocket') await marker(run.pendingVoice ? 'endv' : 'end');
@@ -1433,8 +1433,8 @@ function askVerdict() {
   const isSlate = t.kind === 'slate';
   $('ask').hidden = false;
   const tn = !isSlate && A.takeNotes && A.takeNotes.length ? ' (' + takeNote() + ')' : '';
-  $('askTitle').textContent = (A.partLabel && run.units.length > 1 ? A.partLabel + ' · ' : '') + (isSlate ? 'Slate — keep it?' : 'Take ' + run.takes.filter(x => x.kind === 'scene').length + tn + ' — keeper?');
-  $('askSub').textContent = canListen() ? 'Say “That\'s a keeper” or “Not a keeper” — or tap.' : 'Tap one.';
+  $('askTitle').textContent = (A.partLabel && run.units.length > 1 ? A.partLabel + ' · ' : '') + (isSlate ? 'Slate, keep it?' : 'Take ' + run.takes.filter(x => x.kind === 'scene').length + tn + ', keeper?');
+  $('askSub').textContent = canListen() ? 'Say “That\'s a keeper” or “Not a keeper”, or tap.' : 'Tap one.';
   setAsk([['✓ Keeper', 'primary', () => verdict({ type: 'keep' })], ['✗ Not a keeper', '', () => verdict({ type: 'nokeep' })], ['↻ Go again', '', () => verdict({ type: 'again' })], ['Finish now', 'ghost', () => verdict({ type: 'finish' })]]);
   if (run.pending) { const v = run.pending; run.pending = null; return verdict(v); }
   listenFor(verdict, true);
@@ -1481,7 +1481,7 @@ function waitForLineSR(tok, text, slate) {
       if (m.score >= 0.55) t = setTimeout(() => finish(true), m.tail ? Math.max(450, +opts.pause * 0.6) : 1700);
       else if (m.tail && m.score >= 0.3 && att.length >= Math.min(3, target.length)) t = setTimeout(() => finish(true), Math.max(900, +opts.pause));
     };
-    // backstop: an improvised line or a missed word never strands you — finished talking + a real pause moves on
+    // backstop: an improvised line or a missed word never strands you, finished talking + a real pause moves on
     const iv = setInterval(() => {
       if (!run || tok !== run.tok) return finish(false);
       const now = Date.now(), dt = now - last; last = now;
@@ -1499,7 +1499,7 @@ function takeCmd() {
   const w = takeWords(), from = Math.max(run.cmdMark || 0, w.length - 9), tail = w.slice(from).join(' ');
   if (tail) hint('…' + w.slice(-7).join(' '));
   let v = parseVerdict(tail); if (!v) { run.cmdSeen = null; return; }
-  // While the camera rolls, only clear, deliberate calls count — never a single stray word the recognizer guessed
+  // While the camera rolls, only clear, deliberate calls count, never a single stray word the recognizer guessed
   if (run.inTake || run.tail) {
     const ok = v.type === 'keep' ? /keeper/.test(tail) : v.type === 'nokeep' ? /keeper/.test(tail) : v.type === 'cut' ? /(and cut|cut it|cut there|end take|stop take|stop recording)/.test(tail)
       : v.type === 'restart' ? /(start over|from the top|start again|back to the top)/.test(tail) : false;
@@ -1554,7 +1554,7 @@ function unlike(n) {
   const idx = n - 1; if (idx < 0 || idx >= run.keepers.length) { $('heard').textContent = `There's no keeper #${n}.`; return; }
   const tn = run.keepers.splice(idx, 1)[0]; const t = run.takes.find(x => x.n === tn);
   if (t) { t.keep = false; if (t.vid) { delVid(t.vid).catch(() => {}); t.vid = null; } }
-  persistKept(); drawTally(); $('heard').textContent = `Got it — keeper #${n} is out.`;
+  persistKept(); drawTally(); $('heard').textContent = `Got it, keeper #${n} is out.`;
   if (run.wrapT) { clearInterval(run.wrapT); run.wrapT = null; }
   countdownTo(nextTake, 4, 'Next take');
 }
@@ -1568,7 +1568,7 @@ function countdownTo(fn, sec, label) {
   run.wrapT = setInterval(() => { s--; if (s <= 0) { clearInterval(run.wrapT); run.wrapT = null; stopListening(); fn(); } else tick(); }, 1000);
 }
 function wrapCountdown() {
-  countdownTo(wrapUp, 5, 'All keepers in — wrapping up');
+  countdownTo(wrapUp, 5, 'All keepers in, wrapping up');
   $('askSub').textContent = 'Changed your mind? Say “I don\'t like take 2” (or tap Hold on).';
 }
 async function finishUnit(u) {                       // a piece is done when its last keeper is in
@@ -1586,7 +1586,7 @@ async function unitDone() {
   if (A.framing && A.framing !== prev.framing) ch.push('🎥 ' + A.framing);
   const label = 'Next: ' + (A.partLabel || 'next piece');
   countdownTo(startUnit, ch.length ? 10 : 5, label);
-  $('askSub').textContent = ch.length ? 'Change: ' + ch.join('  ·  ') : 'Same setup — reset your mark.';
+  $('askSub').textContent = ch.length ? 'Change: ' + ch.join('  ·  ') : 'Same setup, reset your mark.';
 }
 async function startUnit() { if (!run) return; $('ask').hidden = true; if (run.mode === 'pocket') await marker('session', A.qIndex || 1); nextTake(); }
 async function wrapUp() {
@@ -1598,16 +1598,16 @@ async function wrapUp() {
   closeMedia(); run = null; hush();
   const gg = groups().find(x => x.key === g.key) || g;
   if (r.mode === 'pocket') { const bw = $('beepWarn'); if (bw) bw.hidden = true;
-    const health = mkMiss ? ` ⚠️ ${mkMiss} of ${mkTotal} beeps may not have reached the camera — if the footage can't be sorted, use Edit a raw video.` : ` ✓ All ${mkTotal} beeps were heard.`;
+    const health = mkMiss ? ` ⚠️ ${mkMiss} of ${mkTotal} beeps may not have reached the camera, if the footage can't be sorted, use Edit a raw video.` : ` ✓ All ${mkTotal} beeps were heard.`;
     return doneScreen(gg, (gg.units.every(u => u.status !== 'todo') ? 'Stop the camera recording, then open the file with ☰ › Edit a raw video.' : 'Stop the Pocket 3 recording. The rest of this audition is still in your queue.') + health); }
   if (!gg.units.some(u => u.status === 'shot')) return doneScreen(gg, 'Nothing was kept, so nothing was saved. It’s still in your queue.');
-  if (gg.units.some(u => u.status === 'todo')) return doneScreen(gg, 'Your keepers are saved on the phone. Pick up the rest any time — it’s waiting in your queue.');
+  if (gg.units.some(u => u.status === 'todo')) return doneScreen(gg, 'Your keepers are saved on the phone. Pick up the rest any time, it’s waiting in your queue.');
   show('review'); await editGroup(gg); openReview();
 }
 async function exitSession() {
   if (!run) return;
   if (run.mode === 'rehearse' || run.framing) { const r = run; run = null; hush(); stopListening(); stopTakeSR(); if (r.onResize) removeEventListener('resize', r.onResize); try { r.lock && r.lock.release(); } catch (e) {} closeMedia(); renderToday(); show('today'); return; }
-  if (!confirm('Leave this audition for now? Every keeper so far is saved — the take in progress is dropped.')) return;
+  if (!confirm('Leave this audition for now? Every keeper so far is saved, the take in progress is dropped.')) return;
   const r = run; r.tok++; hush(); stopListening(); stopTakeSR(); if (r.wrapT) clearInterval(r.wrapT);
   if (r.mode === 'phone') { if (r.inTake) { r.inTake = false; await stopRecorder(); } persistKept(); if (A.kept && A.kept.length && !nextKind()) A.status = 'shot'; }
   if (r.mode === 'pocket') { if (r.inTake) await marker('end'); await marker('summary', r.takes.map(t => !!t.keep)); if (!nextKind()) A.status = 'filmed'; }
@@ -1619,7 +1619,7 @@ function doneScreen(g, line) {
   $('homeMsg').hidden = true;
   const box = document.createElement('div'); box.className = 'ok-msg'; box.style.marginTop = '12px';
   const h = nx && (nx.units.find(u => u.status === 'todo') || nx.units[0]);
-  box.innerHTML = `<b>✓ ${esc(g.title)}.</b> ${esc(line)}${nx ? `<br><br>Next up: <b>${esc(nx.title)}</b>${h && h.wardrobe ? ' — 👕 ' + esc(h.wardrobe) : ''}` : ''}`;
+  box.innerHTML = `<b>✓ ${esc(g.title)}.</b> ${esc(line)}${nx ? `<br><br>Next up: <b>${esc(nx.title)}</b>${h && h.wardrobe ? ', 👕 ' + esc(h.wardrobe) : ''}` : ''}`;
   $('nextUp').prepend(box);
 }
 function endRehearsal(stop) {
@@ -1713,14 +1713,14 @@ function marker(kind, extra) {
 function beepWarn(on) {
   let b = $('beepWarn');
   if (!b) { b = document.createElement('div'); b.id = 'beepWarn'; b.style.cssText = 'position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 64px);z-index:7;background:#b3261e;color:#fff;font-weight:800;padding:10px 14px;border-radius:12px;font-size:16px;text-align:center'; $('tape').append(b); }
-  b.textContent = '🔊 Turn the phone\'s volume ALL the way up — the camera may have missed that beep.';
+  b.textContent = '🔊 Turn the phone\'s volume ALL the way up, the camera may have missed that beep.';
   b.hidden = !on;
 }
 // beep check on the "start the Pocket 3" screen: play a test code, see if the phone can hear it
 async function beepCheck() {
   const el = $('frameWarn'); el.textContent = '🔊 Checking the beeps…';
   const r = await mkQ.then(() => playCode([HI, LO, MID]));
-  el.textContent = r >= 0.66 ? '✓ Beeps are loud and clear.' : '🔊 Too quiet — turn the phone\'s volume ALL the way up, then tap “Test beeps” again.';
+  el.textContent = r >= 0.66 ? '✓ Beeps are loud and clear.' : '🔊 Too quiet, turn the phone\'s volume ALL the way up, then tap “Test beeps” again.';
   return r;
 }
 
@@ -1771,7 +1771,7 @@ function fixMixups(u) {
     const S = sl[0], hs = slateHit(u, S), cand = sc.map(k => ({ k, h: slateHit(u, k) })).sort((a, b) => b.h.score - a.h.score)[0];
     if (cand && cand.h.score >= 0.5 && hs.score < 0.35 && (S.tx || []).length + (S.dur || 0) > 0) {
       const T = cand.k; S.kind = 'scene'; T.kind = 'slate'; const z = S.slot; S.slot = T.slot; T.slot = z; delete u.korder;
-      note = 'Your slate and your take were filmed in each other’s spots — I swapped them back';
+      note = 'Your slate and your take were filmed in each other’s spots, I swapped them back';
     }
   }
   // any slate with dead time before you start slating (walking to your mark, reframing): start it just before you speak
@@ -1889,16 +1889,16 @@ async function editGroup(g) {
   jobs.forEach(job => job.units.forEach(u => fixMixups(u))); saveAll();
   for (let j = 0; j < jobs.length; j++) {
     const job = jobs[j], clips = [];
-    $('eLine').textContent = `File ${j + 1} of ${jobs.length}: ${job.name} — joining keepers, trimming your keeper calls, fitting under ${job.maxMB} MB. Plays through once; change for the next one meanwhile.`;
+    $('eLine').textContent = `File ${j + 1} of ${jobs.length}: ${job.name}, joining keepers, trimming your keeper calls, fitting under ${job.maxMB} MB. Plays through once; change for the next one meanwhile.`;
     for (const u of job.units) for (const k of keptInOrder(u)) { const rec = await getVid(k.vid).catch(() => null); if (rec && rec.blob) pushRanges(clips, { blob: rec.blob, start: k.start || 0, end: (k.cut && rec.cut ? Math.min(k.cut, rec.cut) : k.cut || rec.cut) || null, sharp: !u.audio && (k.sharp != null ? k.sharp : isSharpDefault(k)) }, k.gaps); }
     const audioJob = job.units.some(u => u.audio);
-    if (clips.some(c => c.sharp)) $('eLine').textContent += ' Sharpening your slate ✨ — a few minutes; tap ✨ off in Review for an instant edit.';
+    if (clips.some(c => c.sharp)) $('eLine').textContent += ' Sharpening your slate ✨, a few minutes; tap ✨ off in Review for an instant edit.';
     if (!clips.length) continue;
     let out = null;
     // join + trim WITHOUT re-encoding: a normal MP4 with a real timeline (fixes frozen picture / "Live Broadcast")
     const bar = p => { $('eBar').style.width = Math.round(Math.max(0, Math.min(1, p)) * 100) + '%'; };
     let r = await Editor.edit(clips, job.maxMB, bar, audioJob).catch(e => ({ type: 'fail', msg: e.message }));
-    if (r.type !== 'done' && audioJob) { console.warn('audio edit failed:', r.msg); $('eMsg').textContent = 'The audio edit hit a problem — your keepers are still saved; tap “Finish the edit” in Review to try again.'; continue; }
+    if (r.type !== 'done' && audioJob) { console.warn('audio edit failed:', r.msg); $('eMsg').textContent = 'The audio edit hit a problem, your keepers are still saved; tap “Finish the edit” in Review to try again.'; continue; }
     if (r.type !== 'done' && clips.some(c => c.sharp)) {             // sharpening ran out of room on the phone: same edit, unsharpened
       console.warn('sharpen pass failed, retrying plain:', r.msg); Editor.close(); $('eMsg').textContent = 'Finishing without sharpening…';
       clips.forEach(c => c.sharp = false); r = await Editor.edit(clips, job.maxMB, bar).catch(e => ({ type: 'fail', msg: e.message }));
@@ -1911,7 +1911,7 @@ async function editGroup(g) {
     job.units.forEach(u => { u.finalId = id; u.status = 'taped'; }); saveAll(); ok++;
   }
   Editor.close();
-  if (ok < jobs.length) homeMsg('One edit hit a problem — your keepers are still saved. Open Review & submit and tap “Finish the edit” to try again.');
+  if (ok < jobs.length) homeMsg('One edit hit a problem, your keepers are still saved. Open Review & submit and tap “Finish the edit” to try again.');
 }
 async function openReview() {
   show('review'); revUrls.forEach(u => URL.revokeObjectURL(u)); revUrls = [];
@@ -1922,14 +1922,14 @@ async function openReview() {
     const c = document.createElement('div'); c.className = 'card'; box.append(c);
     const h = g.units[0];
     const head = `<h3>${esc(g.title)}</h3><span class="pill">${esc(dueInfo(g.due).txt)}</span>${h.platform ? `<span class="pill">${esc(h.platform)}</span>` : ''}${g.units.length > 1 ? partsHtml(g) : ''}`;
-    if (g.status === 'approved') { c.innerHTML = head + '<p class="ok-msg">Submitted ✓ — the files stay in 🎞 My tapes.</p>'; continue; }
+    if (g.status === 'approved') { c.innerHTML = head + '<p class="ok-msg">Submitted ✓, the files stay in 🎞 My tapes.</p>'; continue; }
     if (g.status === 'filmed') {
-      c.innerHTML = head + `<p class="small">Filmed on the Pocket 3 — your Mac edits this one (put the card in, double-click “Finish Self-Tape”). The finished files land in <b>Revolution › Tapes</b> on your Mac.</p><button class="ghost small">I've submitted it from the Mac</button>`;
+      c.innerHTML = head + `<p class="small">Filmed on the Pocket 3, your Mac edits this one (put the card in, double-click “Finish Self-Tape”). The finished files land in <b>Revolution › Tapes</b> on your Mac.</p><button class="ghost small">I've submitted it from the Mac</button>`;
       c.querySelector('button').onclick = () => { markDone(g.units, 'submitted'); saveAll(); openReview(); }; continue;
     }
     if (g.status === 'partial') { c.innerHTML = head + `<p class="small">Keepers are saved for ${g.units.filter(u => u.status !== 'todo').map(u => esc(u.partLabel || 'part')).join(', ')}. Film the rest (it's in your queue) and the full edit appears here.</p>`; continue; }
     if (g.units.some(u => u.status === 'shot')) {
-      c.innerHTML = head + `<p class="small">Your keepers are saved — the edit didn't finish.</p><button class="primary">Finish the edit</button>`;
+      c.innerHTML = head + `<p class="small">Your keepers are saved, the edit didn't finish.</p><button class="primary">Finish the edit</button>`;
       c.querySelector('button').onclick = async () => { await editGroup(g); openReview(); }; continue;
     }
     // finished files, in upload order
@@ -1938,7 +1938,7 @@ async function openReview() {
     if (!files.length) { g.units.forEach(u => { if (u.status === 'taped') u.status = u.kept && u.kept.length ? 'shot' : 'todo'; }); saveAll(); continue; }
     const fobjs = files.map(r => new File([r.blob], r.name + extOf(r.blob), { type: r.blob.type }));
     const over = files.filter(r => r.blob.size > (h.maxMB || 100) * 1048576).length;
-    let html = head + `<div class="deliv">📦 ${files.length === 1 ? 'One file' : files.length + ' files — upload them one at a time, in this order'}</div>`;
+    let html = head + `<div class="deliv">📦 ${files.length === 1 ? 'One file' : files.length + ' files, upload them one at a time, in this order'}</div>`;
     files.forEach((r, i) => {
       const u = URL.createObjectURL(r.blob); revUrls.push(u);
       const us = g.units.filter(x => x.finalId === ids[i]).sort((x, y) => (y.isSlate && g.delivery !== 'separate' ? 1 : 0) - (x.isSlate && g.delivery !== 'separate' ? 1 : 0) || x.order - y.order);
@@ -1948,7 +1948,7 @@ async function openReview() {
       us.forEach(x => { let n = 0; const ko = keptInOrder(x); ko.forEach((k, ki) => { const lab = (us.length > 1 && x.partLabel ? x.partLabel + ' · ' : '') + (k.kind === 'slate' ? 'Slate' : (x.isSlate ? 'Slate' : 'Take ' + (++n))), sh = k.sharp != null ? k.sharp : isSharpDefault(k), d = `data-v="${esc(k.vid)}" data-u="${esc(x.id)}"`;
         chips += `<span class="keepchip"><button class="kplay" data-play="${esc(k.vid)}">▶ ${esc(lab)}</button>${x.isSlate ? '' : `<button class="kt" data-swap ${d} aria-label="Make this a ${k.kind === 'slate' ? 'take' : 'slate'}">⇄</button>`}${ki ? `<button class="kt" data-up ${d} aria-label="Move earlier">↑</button>` : ''}${x.audio ? '' : `<button class="kt ks${sh ? ' on' : ''}" data-sharp ${d} aria-label="Sharpen">✨</button>`}<button class="kx" data-x="${esc(k.vid)}" data-u="${esc(x.id)}" aria-label="Reshoot ${esc(lab)}">✕</button></span>`; }); });
       html += `<div class="tapefile"><b>${files.length > 1 ? (i + 1) + '. ' : ''}${esc(fobjs[i].name)}</b>${/^audio/.test(r.blob.type) ? `<audio src="${u}" controls preload="metadata" style="width:100%;margin-top:8px"></audio>` : `<video src="${u}" controls playsinline preload="metadata"></video>`}<div class="small dim">${fmtMB(r.blob.size)} · limit ${h.maxMB} MB</div>
-        ${fixes}<div class="small dim" style="margin-top:6px">In this file, in order — ▶ ${/^audio/.test(r.blob.type) ? 'listen' : 'watch'} · <b>⇄</b> slate ↔ take · <b>↑</b> move earlier${/^audio/.test(r.blob.type) ? '' : ' · <b>✨</b> sharpen'} · <b>✕</b> redo just that one:</div><div class="keeps">${chips}</div><div class="kprev"></div></div>`;
+        ${fixes}<div class="small dim" style="margin-top:6px">In this file, in order, ▶ ${/^audio/.test(r.blob.type) ? 'listen' : 'watch'} · <b>⇄</b> slate ↔ take · <b>↑</b> move earlier${/^audio/.test(r.blob.type) ? '' : ' · <b>✨</b> sharpen'} · <b>✕</b> redo just that one:</div><div class="keeps">${chips}</div><div class="kprev"></div></div>`;
     });
     html += `${over ? '<p class="msg small">One file is over the size limit.</p>' : ''}
       <button class="primary" style="margin-top:10px;width:100%;padding:16px;font-size:18px" data-ok>✓ Approve &amp; submit</button><div class="ok-msg small" hidden style="margin-top:10px"></div>`;
@@ -1978,15 +1978,15 @@ async function openReview() {
       else { fobjs.forEach((f, i) => { const l = document.createElement('a'); l.href = revUrls[revUrls.length - files.length + i]; l.download = f.name; l.click(); }); shared = true; }
       info.hidden = false;
       info.innerHTML = `<div style="font-weight:800;font-size:16px;margin-bottom:6px">${shared ? '✓ Files saved.' : 'Tap ✓ Approve again to save the files.'} Two taps left:</div>
-        <label class="f" style="margin-top:4px">Note for casting (copied when you tap below — edit it if you like)</label><textarea class="subnote" style="min-height:90px">${esc(note)}</textarea>
+        <label class="f" style="margin-top:4px">Note for casting (copied when you tap below, edit it if you like)</label><textarea class="subnote" style="min-height:90px">${esc(note)}</textarea>
         <button class="primary" data-up style="margin-top:8px;width:100%">📋 Copy note &amp; open the upload page</button>
-        <p class="small" style="margin:8px 0 0">${files.length > 1 ? '<b>Upload one at a time, in this order:</b><br>' + fobjs.map((f, i) => (i + 1) + '. ' + esc(f.name)).join('<br>') : 'Upload <b>' + esc(fobjs[0].name) + '</b>'} — from <b>Files</b> (where you just saved them), paste the note, submit.</p>
-        <button class="primary" data-done style="margin-top:10px;width:100%">✓ It's submitted${ag.email ? ' — email ' + esc(ag.name || 'my agent') : ''}</button>
-        <p class="small dim" style="margin-top:8px">Saving tip: in the share sheet pick <b>Save to Files</b> › iCloud Drive › <b>Revolution › Tapes</b> (make it once — iPhone remembers it, and it lands on your Mac too).</p>`;
+        <p class="small" style="margin:8px 0 0">${files.length > 1 ? '<b>Upload one at a time, in this order:</b><br>' + fobjs.map((f, i) => (i + 1) + '. ' + esc(f.name)).join('<br>') : 'Upload <b>' + esc(fobjs[0].name) + '</b>'}, from <b>Files</b> (where you just saved them), paste the note, submit.</p>
+        <button class="primary" data-done style="margin-top:10px;width:100%">✓ It's submitted${ag.email ? ', email ' + esc(ag.name || 'my agent') : ''}</button>
+        <p class="small dim" style="margin-top:8px">Saving tip: in the share sheet pick <b>Save to Files</b> › iCloud Drive › <b>Revolution › Tapes</b> (make it once, iPhone remembers it, and it lands on your Mac too).</p>`;
       info.querySelector('[data-up]').onclick = async () => {
         const txt = info.querySelector('.subnote').value; try { await navigator.clipboard.writeText(txt); } catch (e) {}
         if (h.uploadUrl) window.open(h.uploadUrl, '_blank');
-        info.querySelector('[data-up]').textContent = '✓ Note copied — upload page opened';
+        info.querySelector('[data-up]').textContent = '✓ Note copied, upload page opened';
       };
       info.querySelector('[data-done]').onclick = () => {
         markDone(g.units, 'submitted'); saveAll();
@@ -2000,40 +2000,40 @@ async function openReview() {
 
 /* ---------- notes for casting & your agent (rotating, lightly personalized) ---------- */
 function auditionBits(g) {
-  const h = g.units[0], t = (g.title || '').split(/\s+[—–-]\s+/);
+  const h = g.units[0], t = (g.title || '').split(/\s+[·–-]\s+/);
   const casting = h.castingName || ((h.source || '').match(/\(([^)]+)\)/) || [])[1] || '';
   return { project: (t[0] || h.project || 'this project').replace(/^the\s+/i, ''), role: t[1] || h.role || 'this role', casting: casting || 'your team' };
 }
 const NOTES = [
   "Thank you so much for having me read for {role}! I had a great time with this one and hope you enjoy it.",
-  "Thanks for the opportunity to put {role} on tape for {project}. It was a joy to play — I hope it's what you're looking for!",
-  "Thank you, {casting}, for letting me take a swing at {role}. Really fun material — I appreciate you considering me.",
+  "Thanks for the opportunity to put {role} on tape for {project}. It was a joy to play, I hope it's what you're looking for!",
+  "Thank you, {casting}, for letting me take a swing at {role}. Really fun material, I appreciate you considering me.",
   "So glad to get a crack at {role}. Thank you for the opportunity, and I hope you have a great rest of your week!",
-  "Thank you for thinking of me for {project}! I loved finding {role} — happy to adjust anything if you'd like a different take.",
+  "Thank you for thinking of me for {project}! I loved finding {role}, happy to adjust anything if you'd like a different take.",
   "Thanks so much for the audition! {role} was a blast to dig into. I appreciate your time and consideration.",
-  "Grateful for the chance to read for {role} in {project}. Thank you for your time — I'd love to bring this to set.",
+  "Grateful for the chance to read for {role} in {project}. Thank you for your time, I'd love to bring this to set.",
   "Thank you for the opportunity! I had fun with {role} and would be thrilled to be part of {project}.",
-  "Thanks for having me in for {role}. Great writing — it was easy to play. Wishing you a smooth rest of casting!",
+  "Thanks for having me in for {role}. Great writing, it was easy to play. Wishing you a smooth rest of casting!",
   "Thank you, {casting}! I appreciate the chance to audition for {project}. Happy to send any adjustments you need.",
   "It was a pleasure putting {role} on tape. Thank you for considering me for {project}!",
-  "Thank you for the chance to play {role}! I'm a quick study and easy to direct — would love to work together.",
+  "Thank you for the chance to play {role}! I'm a quick study and easy to direct, would love to work together.",
   "Many thanks for the audition for {project}. I really enjoyed {role} and appreciate your consideration.",
   "Thanks so much for including me! {role} was a lot of fun. Hope it brings a smile.",
-  "Thank you for having me read for {project}. I'm Chicago-local and flexible — happy to make anything work.",
+  "Thank you for having me read for {project}. I'm Chicago-local and flexible, happy to make anything work.",
   "Really appreciate the opportunity to audition for {role}. Thank you for your time, {casting}!",
   "Thank you! I had a great time with {role} and would love the chance to bring him to life in {project}.",
-  "Thanks for the audition — this one was a joy. I appreciate you considering me for {role}.",
+  "Thanks for the audition, this one was a joy. I appreciate you considering me for {role}.",
   "Thank you for the opportunity to read for {project}. Glad to provide a callback read or alternate take anytime.",
-  "Thanks so much for having me! {role} was right up my alley — hope you enjoy the tape.",
+  "Thanks so much for having me! {role} was right up my alley, hope you enjoy the tape.",
   "Thank you, {casting}, for the chance to play {role}. I appreciate all you do and hope to work together soon.",
   "Grateful to be considered for {project}! Thank you for your time and for the fun material.",
   "Thank you for the audition for {role}. I had a great time and would be thrilled to join the team.",
-  "Thanks for letting me read for {project}. I enjoyed every minute of {role} — thank you for considering me!",
+  "Thanks for letting me read for {project}. I enjoyed every minute of {role}, thank you for considering me!",
   "Thank you so much for the opportunity! Wishing you all the best with {project} and the rest of casting.",
-  "Thanks for having me audition for {role}. Easy-going, prepared and ready to play — would love to be a part of it.",
+  "Thanks for having me audition for {role}. Easy-going, prepared and ready to play, would love to be a part of it.",
   "Thank you for considering me for {role}! It was a fun one to tape. I appreciate your time.",
   "Thanks so much, {casting}! {role} was a treat to play. Hope to see you in the room soon.",
-  "I appreciate the chance to audition for {project}. Thank you — and thanks for the great sides!",
+  "I appreciate the chance to audition for {project}. Thank you, and thanks for the great sides!",
   "Thank you for the opportunity to read for {role}. I hope you enjoy it as much as I enjoyed taping it!"
 ];
 function submissionNote(g, names) {
@@ -2051,16 +2051,16 @@ function agentOf(h) {
 }
 const AGENT_MAIL = [
   "Hi {name},\n\nJust a quick note that my tape for {role} ({project}) is submitted. Thank you so much for sending this my way!",
-  "Hi {name},\n\nDone and done — {role} for {project} is in. Thanks as always for the opportunity!",
-  "Hi {name},\n\n{project} — {role} is submitted and all set. I really appreciate you thinking of me for this one!",
+  "Hi {name},\n\nDone and done, {role} for {project} is in. Thanks as always for the opportunity!",
+  "Hi {name},\n\n{project}, {role} is submitted and all set. I really appreciate you thinking of me for this one!",
   "Hi {name},\n\nMy self-tape for {role} in {project} is uploaded and submitted. Thank you for the great opportunity!",
-  "Hi {name},\n\nHappy to report {role} ({project}) is submitted. Thanks again — fingers crossed!",
+  "Hi {name},\n\nHappy to report {role} ({project}) is submitted. Thanks again, fingers crossed!",
   "Hi {name},\n\nAll submitted for {project} ({role}). Thank you for all you do!"
 ];
 function agentMailto(g, ag) {
   const b = Object.assign(auditionBits(g), { name: ag.name || 'there' }), i = store.get('st3.mailI', 0) % AGENT_MAIL.length; store.set('st3.mailI', i + 1);
   const body = AGENT_MAIL[i].replace(/\{(\w+)\}/g, (m, k) => b[k] || '') + '\n\n' + (Rev.profile().signOff || 'Best,') + '\n' + Rev.profile().name;
-  return 'mailto:' + ag.email + '?subject=' + encodeURIComponent('Submitted: ' + b.project + ' — ' + b.role) + '&body=' + encodeURIComponent(body);
+  return 'mailto:' + ag.email + '?subject=' + encodeURIComponent('Submitted: ' + b.project + ', ' + b.role) + '&body=' + encodeURIComponent(body);
 }
 
 // Any change in Review rebuilds the edit right away (joining is quick; sharpening adds a minute or two)
@@ -2153,7 +2153,7 @@ async function runExport(clips, maxMB, btn, barBox, bar, msg, out, name, returnB
     bar.style.width = '100%';
     const over = blob.size > maxMB * 1048576;
     if (returnBlob) { btn.disabled = false; msg.textContent = fmtMB(blob.size) + (over ? ' (over the limit)' : ''); return blob; }
-    offerFile(blob, name, out, msg, fmtT(total) + (over ? ' — still over the limit; export again with a lower target' : ''));
+    offerFile(blob, name, out, msg, fmtT(total) + (over ? ', still over the limit; export again with a lower target' : ''));
   } catch (e) { msg.innerHTML = `<span class="msg" style="display:block">${esc(e.message || e)}</span>`; }
   btn.disabled = false;
 }
@@ -2167,7 +2167,7 @@ function offerFile(blob, name, box, msgEl, note) {
   row.append(a);
   if (navigator.canShare && navigator.canShare({ files: [file] })) { const s = document.createElement('button'); s.textContent = 'Share / Save to Files'; s.onclick = () => navigator.share({ files: [file], title: file.name }).catch(() => {}); row.append(s); }
   box.append(v, row);
-  msgEl.innerHTML = `<span class="ok-msg" style="display:block">Ready: <b>${esc(file.name)}</b> · ${fmtMB(blob.size)}${note ? ' · ' + esc(note) : ''}</span>` + (ext === '.webm' && /^video/.test(blob.type) ? '<span class="msg" style="display:block;margin-top:6px">This browser could only make a WebM file. Casting Networks needs MP4/MOV — export from Safari on your iPhone or Mac instead.</span>' : '');
+  msgEl.innerHTML = `<span class="ok-msg" style="display:block">Ready: <b>${esc(file.name)}</b> · ${fmtMB(blob.size)}${note ? ' · ' + esc(note) : ''}</span>` + (ext === '.webm' && /^video/.test(blob.type) ? '<span class="msg" style="display:block;margin-top:6px">This browser could only make a WebM file. Casting Networks needs MP4/MOV, export from Safari on your iPhone or Mac instead.</span>' : '');
 }
 
 
@@ -2186,7 +2186,7 @@ $('rawFile').onchange = async e => {
     rawSegs = { rms, dur: buf.duration };
     $('rawVid').src = URL.createObjectURL(f); $('rawBox').hidden = false; $('rawMsg').textContent = '';
     findSegs();
-  } catch (err) { $('rawMsg').innerHTML = `<span class="msg" style="display:block">Could not read the sound in that video (${esc(err.message || err)}). Very long or 4K videos can be too big for the phone — try a 720p/1080p recording.</span>`; }
+  } catch (err) { $('rawMsg').innerHTML = `<span class="msg" style="display:block">Could not read the sound in that video (${esc(err.message || err)}). Very long or 4K videos can be too big for the phone, try a 720p/1080p recording.</span>`; }
 };
 $('rGap').onchange = () => findSegs();
 function findSegs() {
@@ -2202,7 +2202,7 @@ function findSegs() {
   if (!segs.length) { box.innerHTML = '<p class="dim">I couldn\'t hear any talking in this video.</p>'; }
   segs.forEach((g, n) => {
     const row = document.createElement('div'); row.className = 'seg';
-    row.innerHTML = `<input type="checkbox" checked><div class="grow"><b>Piece ${n + 1}</b> <span class="dim small">${fmtT(g.start)} – ${fmtT(g.end)} (${Math.round(g.end - g.start)} s)</span></div><button class="ghost small">▶ Preview</button>`;
+    row.innerHTML = `<input type="checkbox" checked><div class="grow"><b>Piece ${n + 1}</b> <span class="dim small">${fmtT(g.start)} to ${fmtT(g.end)} (${Math.round(g.end - g.start)} s)</span></div><button class="ghost small">▶ Preview</button>`;
     row.querySelector('input').onchange = e => g.use = e.target.checked;
     row.querySelector('button').onclick = () => { const v = $('rawVid'); v.currentTime = g.start; v.play(); const stop = () => { if (v.currentTime >= g.end) { v.pause(); v.removeEventListener('timeupdate', stop); } }; v.addEventListener('timeupdate', stop); };
     box.append(row);
@@ -2221,7 +2221,7 @@ $('rawGo').onclick = () => {
 /* ---------- boot ---------- */
 // Home-screen apps can keep running an old copy for days. Check for a new version on open and whenever the app
 // comes back to the front; when one lands, reload into it (never mid-session).
-const APP_VERSION = 'v1.0 · Dec 6'; window.APP_VERSION = APP_VERSION; window.readFile = readFile;
+const APP_VERSION = 'v1.1 · Dec 7'; window.APP_VERSION = APP_VERSION; window.readFile = readFile;
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').then(reg => {
     const check = () => reg.update().catch(() => {});
